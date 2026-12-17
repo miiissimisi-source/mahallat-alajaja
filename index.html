@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909"><meta name="description" content="محلات العجائجة - اكتشف محلات وخدمات القرية">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+<title>محلات العجائجة</title>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="crown">♛</span><div><strong>محلات العجائجة</strong><small>دليلك المحلي للتسوق والخدمات</small></div></div><button class="iconbtn" id="homeBtn" aria-label="الرئيسية">⌂</button></header>
+<main id="app">
+<section id="home" class="screen active">
+  <div class="hero"><span class="eyebrow">مرحبا بكم في العجائجة</span><h1>كل محلات قريتك<br><em>في مكان واحد</em></h1><p>اكتشف المحلات والخدمات وتواصل معها بسهولة.</p></div>
+  <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث باسم المحل فقط..." autocomplete="off"><button id="clearSearch" aria-label="مسح">×</button></label>
+  <div id="searchResults" class="search-results hidden"></div>
+  <div class="section-head"><h2>الأقسام</h2><span>12 قسماً</span></div><div id="categories" class="categories"></div>
+  <button class="facebook" id="facebookBtn">f <span>صفحة محلات العجائجة على فيسبوك</span> ↗</button>
+  <button class="admin-link" id="adminBtn">⚙ دخول المدير إلى لوحة الإدارة</button>
+</section>
+<section id="listing" class="screen"><button class="back" data-back>→ رجوع</button><div class="section-head"><h2 id="listingTitle">المحلات</h2><span id="listingCount"></span></div><div id="shopList" class="shop-list"></div></section>
+<section id="shopDetail" class="screen"><button class="back" data-back>→ رجوع</button><div id="shopDetailContent"></div></section>
+<section id="login" class="screen"><button class="back" data-back>→ رجوع</button><div class="login-card"><div class="crown big">♛</div><h1>دخول المدير</h1><p>دخول خاص بالمدير فقط</p><form id="loginForm"><label>البريد الإلكتروني<input type="email" id="adminEmail" required placeholder="البريد الإلكتروني"></label><label>كلمة المرور<input type="password" id="adminPassword" required placeholder="كلمة المرور"></label><button class="goldbtn">دخول إلى لوحة الإدارة</button></form><small class="notice">الدخول محمي بحساب المدير المسجل في قاعدة البيانات.</small></div></section>
+<section id="dashboard" class="screen"><div class="dash-head"><div><span class="eyebrow">مساحة خاصة</span><h1>لوحة الإدارة</h1><p>مرحبا بك أيها المدير</p></div><button class="outline" id="logoutBtn">تسجيل الخروج</button></div><div class="dash-grid">
+<button data-admin="shops">🏪<b>إدارة المحلات</b><small>عرض وتعديل وحذف المحلات</small></button><button data-admin="add">＋<b>إضافة محل جديد</b><small>أضف محلاً واحداً في كل مرة</small></button><button data-admin="comments">💬<b>التعليقات والتقييمات</b><small>عرض تعليقات الزوار</small></button><button data-admin="products">📦<b>المنتجات والأسعار</b><small>تُدار من صفحة المحل لاحقاً</small></button><button data-admin="notifications">🔔<b>إرسال الإشعارات</b><small>أخبار وعروض القرية</small></button><button data-admin="offers">🎁<b>الإعلانات والعروض</b><small>إدارة العروض وVIP</small></button><button data-admin="settings">⚙️<b>إعدادات التطبيق</b><small>الهوية والتواصل والميزات</small></button><button data-admin="backup">🛡️<b>النسخ الاحتياطي</b><small>تصدير بيانات هذه النسخة</small></button><button data-admin="stats">📊<b>إحصائيات التطبيق</b><small>ملخص المحلات والتفاعل</small></button></div><div id="adminPanel" class="admin-panel hidden"></div></section>
+<section id="addShop" class="screen"><button class="back" data-back>→ رجوع</button><h1>إضافة محل جديد</h1><p class="muted">يمكنك ترك أي خانة لا تحتاجها فارغة.</p><form id="shopForm" class="form-card"><label>اسم المحل<input id="shopName" placeholder="اسم المحل"></label><label>القسم<select id="shopCategory"><option value="">اختر القسم</option></select></label><label>وصف المحل<textarea id="shopDescription" placeholder="نبذة قصيرة عن المحل"></textarea></label><label>العنوان<input id="shopAddress" placeholder="عنوان المحل"></label><label>رقم الهاتف<input id="shopPhone" inputmode="tel" placeholder="05... "></label><label>رابط فيسبوك أو إنستغرام<input id="shopSocial" placeholder="https://..."></label><label>أوقات العمل<input id="shopHours" placeholder="مثال: 08:00 - 20:00"></label><label>صورة المحل<input id="shopImage" type="file" accept="image/*"></label><button class="goldbtn">حفظ المحل في قاعدة البيانات</button></form></section>
+</main>
+<footer>✦ محلات العجائجة ✦ <small>نسخة أولية قيد التطوير</small></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body></html>
