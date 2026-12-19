@@ -1,35 +1,448 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090909"><meta name="app-build" content="v25-village-facilities"><meta name="description" content="محلات العجائجة - اكتشف محلات وخدمات القرية">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css?v=25">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="app-build" content="v26-transport-form">
+<meta name="description" content="محلات العجائجة - اكتشف محلات وخدمات القرية">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css?v=25">
 <title>محلات العجائجة</title>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="crown">♛</span><div><strong>محلات العجائجة</strong><small>دليلك المحلي للتسوق والخدمات</small></div></div><button class="iconbtn" id="homeBtn" aria-label="الرئيسية">⌂</button></header>
+
+<header class="top">
+  <div class="brand">
+    <span class="crown">♛</span>
+    <div>
+      <strong>محلات العجائجة</strong>
+      <small>دليلك المحلي للتسوق والخدمات</small>
+    </div>
+  </div>
+  <button class="iconbtn" id="homeBtn" aria-label="الرئيسية">⌂</button>
+</header>
+
 <main id="app">
+
 <section id="home" class="screen active home-screen">
-  <div class="poster-hero"><img src="assets/hero.jpg" alt="محلات العجائجة - دليلك المحلي للتسوق والخدمات"></div>
-  <div class="home-intro"><span class="eyebrow">مرحبا بكم في العجائجة</span><h1>اكتشف محلات وخدمات منطقتك</h1><p>كل ما تحتاجه من محلات وخدمات في مكان واحد.</p></div>
-  <label class="search"><span>⌕</span><input id="searchInput" placeholder="ابحث باسم المحل فقط..." autocomplete="off"><button id="clearSearch" aria-label="مسح">×</button></label>
+  <div class="poster-hero">
+    <img src="assets/hero.jpg" alt="محلات العجائجة - دليلك المحلي للتسوق والخدمات">
+  </div>
+
+  <div class="home-intro">
+    <span class="eyebrow">مرحبا بكم في العجائجة</span>
+    <h1>اكتشف محلات وخدمات منطقتك</h1>
+    <p>كل ما تحتاجه من محلات وخدمات في مكان واحد.</p>
+  </div>
+
+  <label class="search">
+    <span>⌕</span>
+    <input id="searchInput" placeholder="ابحث باسم المحل فقط..." autocomplete="off">
+    <button id="clearSearch" aria-label="مسح">×</button>
+  </label>
+
   <div id="searchResults" class="search-results hidden"></div>
-  <button type="button" id="v24Facilities" class="v24-entry"><span>🏛️</span><span><strong>مرافق قرية العجائجة</strong><small>المدارس، المساجد والمرافق العمومية</small></span><b>‹</b></button>
-  <div class="section-head"><h2>الأقسام</h2><span>12 قسماً</span></div><div id="categories" class="categories"></div>
-  <button class="add-banner" id="addShopContact" aria-label="تواصل معنا لإضافة محل أو مشروع"><img src="assets/add-banner.jpg" alt="هل تريد إضافة محلك أو مشروعك إلى دليل محلات العجائجة؟ تواصل معنا الآن"></button>
-  <div class="home-actions"><button class="facebook" id="facebookBtn"><span class="fb-mark">f</span><span>التواصل مع المدير<br>عبر فيسبوك</span><b>›</b></button>
-  <button class="admin-link" id="adminBtn"><span class="admin-mark">♟</span><span>دخول المدير<br>إلى لوحة الإدارة</span><b>›</b></button></div>
+
+  <button type="button" id="v24Facilities" class="v24-entry">
+    <span>🏛️</span>
+    <span>
+      <strong>مرافق قرية العجائجة</strong>
+      <small>المدارس، المساجد والمرافق العمومية</small>
+    </span>
+    <b>‹</b>
+  </button>
+
+  <div class="section-head">
+    <h2>الأقسام</h2>
+    <span>12 قسماً</span>
+  </div>
+
+  <div id="categories" class="categories"></div>
+
+  <button class="add-banner" id="addShopContact" aria-label="تواصل معنا لإضافة محل أو مشروع">
+    <img src="assets/add-banner.jpg" alt="هل تريد إضافة محلك أو مشروعك إلى دليل محلات العجائجة؟ تواصل معنا الآن">
+  </button>
+
+  <div class="home-actions">
+    <button class="facebook" id="facebookBtn">
+      <span class="fb-mark">f</span>
+      <span>التواصل مع المدير<br>عبر فيسبوك</span>
+      <b>›</b>
+    </button>
+    <button class="admin-link" id="adminBtn">
+      <span class="admin-mark">♟</span>
+      <span>دخول المدير<br>إلى لوحة الإدارة</span>
+      <b>›</b>
+    </button>
+  </div>
 </section>
-<section id="listing" class="screen"><button class="back" data-back>→ رجوع</button><div class="section-head"><h2 id="listingTitle">المحلات</h2><span id="listingCount"></span></div><div id="shopList" class="shop-list"></div></section>
-<section id="shopDetail" class="screen"><button class="back" data-back>→ رجوع</button><div id="shopDetailContent"></div></section>
-<section id="login" class="screen login-poster-screen"><div class="login-poster"><img src="assets/admin-login-reference.png" alt="صفحة دخول مدير محلات العجائجة"><form id="loginForm" class="login-poster-form" aria-label="تسجيل دخول المدير"><label class="poster-email"><span>البريد الإلكتروني</span><input type="email" id="adminEmail" required autocomplete="username" aria-label="البريد الإلكتروني"></label><label class="poster-password"><span>كلمة المرور</span><input type="password" id="adminPassword" required autocomplete="current-password" aria-label="كلمة المرور"></label><button class="poster-submit" type="submit" aria-label="دخول إلى لوحة الإدارة"></button></form><button class="poster-login-back" type="button" data-back aria-label="رجوع"></button></div></section>
-<section id="dashboard" class="screen admin-poster-screen"><div class="admin-poster"><img src="assets/admin-dashboard-reference.png" alt="لوحة إدارة محلات العجائجة بالتصميم الأسود والذهبي"><button class="dashboard-hit hit-home" data-home-dashboard aria-label="العودة للرئيسية"></button><button class="dashboard-hit hit-bell" data-admin="notifications" aria-label="الإشعارات"></button><button class="dashboard-hit hit-logout" id="logoutBtn" aria-label="تسجيل الخروج"></button><button class="dashboard-hit hit-shops" data-admin="shops" aria-label="إدارة المحلات"></button><button class="dashboard-hit hit-stats" data-admin="stats" aria-label="إحصائيات التطبيق"></button><button class="dashboard-hit hit-add" data-admin="add" aria-label="إضافة محل جديد"></button><button class="dashboard-hit hit-settings" data-admin="settings" aria-label="إعدادات التطبيق"></button><button class="dashboard-hit hit-products" data-admin="products" aria-label="المنتجات والأسعار"></button><button class="dashboard-hit hit-comments" data-admin="comments" aria-label="التعليقات والتقييمات"></button><button class="dashboard-hit hit-offers" data-admin="offers" aria-label="الإعلانات والعروض"></button><button class="dashboard-hit hit-notifications" data-admin="notifications" aria-label="إرسال الإشعارات"></button><button class="dashboard-hit hit-backup" data-admin="backup" aria-label="النسخ الاحتياطي"></button><button class="dashboard-hit hit-vip" data-admin="offers" aria-label="محلات VIP"></button><button class="dashboard-hit hit-password" data-admin="settings" aria-label="تغيير كلمة المرور"></button><button class="dashboard-hit hit-info" data-admin="stats" aria-label="معلومات التطبيق"></button></div><button type="button" id="v25ManageFacilities" class="v25-admin-entry">🏛️ إدارة مرافق القرية – إضافة وتعديل الصور والمعلومات</button><div id="adminPanel" class="admin-panel hidden"></div></section>
-<section id="addShop" class="screen"><button class="back" data-back>→ رجوع إلى لوحة المدير</button><header class="add-shop-hero"><div class="add-shop-brand"><span class="add-shop-crown">♛</span><span>محلات العجائجة</span><i>لوحة تحكم المدير</i></div><div class="add-shop-hero-title"><span class="add-shop-kicker">إدارة الدليل المحلي</span><h1>إضافة محل جديد</h1><p>أضف معلومات المحل وصوره ووسائل التواصل في مكان واحد</p></div><div class="add-shop-hero-foot"><span>✦ نموذج خاص بالمدير</span><span>✦ حفظ مباشر وآمن</span></div></header><form id="shopForm" class="form-card add-shop-form"><div class="form-intro"><span>♛</span><h2>إضافة محل جديد</h2><p>اسم المحل والقسم أساسيان، أما بقية المعلومات فاختيارية تماماً.</p></div><section class="form-section"><h3>🏪 المعلومات الأساسية</h3><label class="required-field">اسم المحل<input id="shopName" placeholder="اكتب اسم المحل" required maxlength="100"></label><label class="required-field">القسم الرئيسي<select id="shopCategory" required><option value="">اختر القسم المناسب</option></select></label><label id="subcategoryWrap" class="hidden">القسم الفرعي<select id="shopSubcategory"><option value="">اختر القسم الفرعي</option></select></label><label>وصف المحل<textarea id="shopDescription" placeholder="نبذة قصيرة عن المحل"></textarea></label></section><section class="form-section"><h3>📍 العنوان والتواصل</h3><label>العنوان<input id="shopAddress" placeholder="عنوان المحل"></label><label>رقم الهاتف<input id="shopPhone" inputmode="tel" placeholder="رقم الهاتف (اختياري)"></label><label>اسم صاحب المحل<input id="shopOwnerName" placeholder="اختياري"></label><label>رقم واتساب<input id="shopWhatsapp" inputmode="tel" placeholder="رقم واتساب مع رمز الدولة"></label><label>رابط فيسبوك<input id="shopFacebook" placeholder="https://facebook.com/..."></label><label>رابط إنستغرام<input id="shopInstagram" placeholder="https://instagram.com/..."></label><label>رابط موقع المحل على الخريطة<input id="shopMap" placeholder="رابط Google Maps"></label><label>رابط تواصل إضافي (اختياري)<input id="shopSocial" placeholder="https://..."></label></section><section class="form-section"><h3>🕒 أوقات العمل والصورة</h3><label>أوقات العمل<input id="shopHours" placeholder="مثال: 08:00 - 20:00"></label><label>الصورة الرئيسية للمحل<input id="shopImage" type="file" accept="image/*"><small class="file-selection" id="shopImageStatus">لم يتم اختيار صورة بعد</small></label><label class="gallery-upload-label">معرض الصور الإضافية (حتى 6 صور)<input id="shopGallery" type="file" accept="image/*" multiple><small class="file-selection" id="shopGalleryStatus">يمكنك اختيار حتى 6 صور</small></label><p class="form-hint">اختر صوراً واضحة للمحل أو المنتجات. يمكنك إضافة المزيد لاحقاً من تعديل المحل.</p><label class="video-upload-label">فيديوهات المحل من الهاتف (حتى 3، 50 ميغابايت لكل فيديو)<input id="shopVideos" type="file" accept="video/mp4,video/quicktime,video/webm,video/ogg" multiple><small class="file-selection" id="shopVideosStatus">لم يتم اختيار فيديوهات بعد</small></label><p class="form-hint">الصيغ المدعومة: MP4 وMOV وWebM وOGG. اختر فيديوهات قصيرة وواضحة.</p></section><div class="form-note"><b>ملاحظة مهمة</b><span>اسم المحل والقسم الرئيسي مطلوبان فقط. باقي المعلومات اختيارية، وستظهر «لا يوجد» للزائر عند عدم توفرها. إضافة المحلات متاحة للمدير فقط.</span></div><div class="form-submit-status" id="shopSubmitStatus" aria-live="polite"></div><div class="add-form-actions"><button class="preview-shop-btn" type="button" id="previewShopBtn">👁 معاينة بيانات المحل</button><button class="goldbtn" type="submit">✓ حفظ المحل في قاعدة البيانات</button></div></form><div id="shopPreviewModal" class="shop-preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopPreviewTitle"><div class="shop-preview-card"><button type="button" class="preview-close" id="closeShopPreview" aria-label="إغلاق">×</button><span class="preview-crown">♛</span><h2 id="shopPreviewTitle">معاينة بيانات المحل</h2><div id="shopPreviewContent"></div><button type="button" class="goldbtn" id="previewBackToForm">العودة إلى النموذج</button></div></div></section>
-<section id="v24FacilitiesScreen" class="screen v24-screen"><button class="back" data-back>→ رجوع</button><div id="v24FacilitiesContent"></div></section>
-<section id="v24FacilityDetail" class="screen v24-screen"><button class="back" data-back>→ رجوع</button><div id="v24FacilityDetailContent"></div></section>
+
+<section id="listing" class="screen">
+  <button class="back" data-back>→ رجوع</button>
+  <div class="section-head">
+    <h2 id="listingTitle">المحلات</h2>
+    <span id="listingCount"></span>
+  </div>
+  <div id="shopList" class="shop-list"></div>
+</section>
+
+<section id="shopDetail" class="screen">
+  <button class="back" data-back>→ رجوع</button>
+  <div id="shopDetailContent"></div>
+</section>
+
+<section id="login" class="screen login-poster-screen">
+  <div class="login-poster">
+    <img src="assets/admin-login-reference.png" alt="صفحة دخول مدير محلات العجائجة">
+    <form id="loginForm" class="login-poster-form" aria-label="تسجيل دخول المدير">
+      <label class="poster-email">
+        <span>البريد الإلكتروني</span>
+        <input type="email" id="adminEmail" required autocomplete="username" aria-label="البريد الإلكتروني">
+      </label>
+      <label class="poster-password">
+        <span>كلمة المرور</span>
+        <input type="password" id="adminPassword" required autocomplete="current-password" aria-label="كلمة المرور">
+      </label>
+      <button class="poster-submit" type="submit" aria-label="دخول إلى لوحة الإدارة"></button>
+    </form>
+    <button class="poster-login-back" type="button" data-back aria-label="رجوع"></button>
+  </div>
+</section>
+
+<section id="dashboard" class="screen admin-poster-screen">
+  <div class="admin-poster">
+    <img src="assets/admin-dashboard-reference.png" alt="لوحة إدارة محلات العجائجة بالتصميم الأسود والذهبي">
+
+    <button class="dashboard-hit hit-home" data-home-dashboard aria-label="العودة للرئيسية"></button>
+    <button class="dashboard-hit hit-bell" data-admin="notifications" aria-label="الإشعارات"></button>
+    <button class="dashboard-hit hit-logout" id="logoutBtn" aria-label="تسجيل الخروج"></button>
+    <button class="dashboard-hit hit-shops" data-admin="shops" aria-label="إدارة المحلات"></button>
+    <button class="dashboard-hit hit-stats" data-admin="stats" aria-label="إحصائيات التطبيق"></button>
+    <button class="dashboard-hit hit-add" data-admin="add" aria-label="إضافة محل جديد"></button>
+    <button class="dashboard-hit hit-settings" data-admin="settings" aria-label="إعدادات التطبيق"></button>
+    <button class="dashboard-hit hit-products" data-admin="products" aria-label="المنتجات والأسعار"></button>
+    <button class="dashboard-hit hit-comments" data-admin="comments" aria-label="التعليقات والتقييمات"></button>
+    <button class="dashboard-hit hit-offers" data-admin="offers" aria-label="الإعلانات والعروض"></button>
+    <button class="dashboard-hit hit-notifications" data-admin="notifications" aria-label="إرسال الإشعارات"></button>
+    <button class="dashboard-hit hit-backup" data-admin="backup" aria-label="النسخ الاحتياطي"></button>
+    <button class="dashboard-hit hit-vip" data-admin="offers" aria-label="محلات VIP"></button>
+    <button class="dashboard-hit hit-password" data-admin="settings" aria-label="تغيير كلمة المرور"></button>
+    <button class="dashboard-hit hit-info" data-admin="stats" aria-label="معلومات التطبيق"></button>
+  </div>
+
+  <button type="button" id="v25ManageFacilities" class="v25-admin-entry">
+    🏛️ إدارة مرافق القرية – إضافة وتعديل الصور والمعلومات
+  </button>
+
+  <div id="adminPanel" class="admin-panel hidden"></div>
+</section>
+
+<section id="addShop" class="screen">
+
+  <button class="back" data-back>→ رجوع إلى لوحة المدير</button>
+
+  <header class="add-shop-hero">
+    <div class="add-shop-brand">
+      <span class="add-shop-crown">♛</span>
+      <span>محلات العجائجة</span>
+      <i>لوحة تحكم المدير</i>
+    </div>
+
+    <div class="add-shop-hero-title">
+      <span class="add-shop-kicker">إدارة الدليل المحلي</span>
+      <h1>إضافة محل جديد</h1>
+      <p>أضف معلومات المحل وصوره ووسائل التواصل في مكان واحد</p>
+    </div>
+
+    <div class="add-shop-hero-foot">
+      <span>✦ نموذج خاص بالمدير</span>
+      <span>✦ حفظ مباشر وآمن</span>
+    </div>
+  </header>
+
+  <!-- نموذج إضافة المحلات الأصلي -->
+  <form id="shopForm" class="form-card add-shop-form">
+
+    <div class="form-intro">
+      <span>♛</span>
+      <h2>إضافة محل جديد</h2>
+      <p>اسم المحل والقسم أساسيان، أما بقية المعلومات فاختيارية تماماً.</p>
+    </div>
+
+    <section class="form-section">
+      <h3>🏪 المعلومات الأساسية</h3>
+
+      <label class="required-field">
+        اسم المحل
+        <input id="shopName" placeholder="اكتب اسم المحل" required maxlength="100">
+      </label>
+
+      <label class="required-field">
+        القسم الرئيسي
+        <select id="shopCategory" required>
+          <option value="">اختر القسم المناسب</option>
+        </select>
+      </label>
+
+      <label id="subcategoryWrap" class="hidden">
+        القسم الفرعي
+        <select id="shopSubcategory">
+          <option value="">اختر القسم الفرعي</option>
+        </select>
+      </label>
+
+      <label>
+        وصف المحل
+        <textarea id="shopDescription" placeholder="نبذة قصيرة عن المحل"></textarea>
+      </label>
+    </section>
+
+    <section class="form-section">
+      <h3>📍 العنوان والتواصل</h3>
+
+      <label>
+        العنوان
+        <input id="shopAddress" placeholder="عنوان المحل">
+      </label>
+
+      <label>
+        رقم الهاتف
+        <input id="shopPhone" inputmode="tel" placeholder="رقم الهاتف (اختياري)">
+      </label>
+
+      <label>
+        اسم صاحب المحل
+        <input id="shopOwnerName" placeholder="اختياري">
+      </label>
+
+      <label>
+        رقم واتساب
+        <input id="shopWhatsapp" inputmode="tel" placeholder="رقم واتساب مع رمز الدولة">
+      </label>
+
+      <label>
+        رابط فيسبوك
+        <input id="shopFacebook" placeholder="https://facebook.com/...">
+      </label>
+
+      <label>
+        رابط إنستغرام
+        <input id="shopInstagram" placeholder="https://instagram.com/...">
+      </label>
+
+      <label>
+        رابط موقع المحل على الخريطة
+        <input id="shopMap" placeholder="رابط Google Maps">
+      </label>
+
+      <label>
+        رابط تواصل إضافي (اختياري)
+        <input id="shopSocial" placeholder="https://...">
+      </label>
+    </section>
+
+    <section class="form-section">
+      <h3>🕒 أوقات العمل والصورة</h3>
+
+      <label>
+        أوقات العمل
+        <input id="shopHours" placeholder="مثال: 08:00 - 20:00">
+      </label>
+
+      <label>
+        الصورة الرئيسية للمحل
+        <input id="shopImage" type="file" accept="image/*">
+        <small class="file-selection" id="shopImageStatus">لم يتم اختيار صورة بعد</small>
+      </label>
+
+      <label class="gallery-upload-label">
+        معرض الصور الإضافية (حتى 6 صور)
+        <input id="shopGallery" type="file" accept="image/*" multiple>
+        <small class="file-selection" id="shopGalleryStatus">يمكنك اختيار حتى 6 صور</small>
+      </label>
+
+      <p class="form-hint">اختر صوراً واضحة للمحل أو المنتجات. يمكنك إضافة المزيد لاحقاً من تعديل المحل.</p>
+
+      <label class="video-upload-label">
+        فيديوهات المحل من الهاتف (حتى 3، 50 ميغابايت لكل فيديو)
+        <input id="shopVideos" type="file" accept="video/mp4,video/quicktime,video/webm,video/ogg" multiple>
+        <small class="file-selection" id="shopVideosStatus">لم يتم اختيار فيديوهات بعد</small>
+      </label>
+
+      <p class="form-hint">الصيغ المدعومة: MP4 وMOV وWebM وOGG. اختر فيديوهات قصيرة وواضحة.</p>
+    </section>
+
+    <div class="form-note">
+      <b>ملاحظة مهمة</b>
+      <span>اسم المحل والقسم الرئيسي مطلوبان فقط. باقي المعلومات اختيارية، وستظهر «لا يوجد» للزائر عند عدم توفرها. إضافة المحلات متاحة للمدير فقط.</span>
+    </div>
+
+    <div class="form-submit-status" id="shopSubmitStatus" aria-live="polite"></div>
+
+    <div class="add-form-actions">
+      <button class="preview-shop-btn" type="button" id="previewShopBtn">👁 معاينة بيانات المحل</button>
+      <button class="goldbtn" type="submit">✓ حفظ المحل في قاعدة البيانات</button>
+    </div>
+  </form>
+
+  <!-- نموذج مستقل لقسم النقل والتوصيل -->
+  <form id="transportForm" class="form-card add-shop-form hidden">
+
+    <div class="form-intro">
+      <span>🚕</span>
+      <h2>إضافة وسيلة نقل أو توصيل</h2>
+      <p>أضف معلومات صاحب وسيلة النقل والخدمات وخط السير. جميع المعلومات اختيارية.</p>
+    </div>
+
+    <section class="form-section">
+      <h3>🚘 معلومات وسيلة النقل</h3>
+
+      <label>
+        اسم صاحب وسيلة النقل
+        <input id="transportOwner" placeholder="اكتب اسم صاحب وسيلة النقل">
+      </label>
+
+      <label>
+        نوع وسيلة النقل
+        <select id="transportType">
+          <option value="">اختر نوع وسيلة النقل</option>
+          <option value="سيارة أجرة">سيارة أجرة</option>
+          <option value="نقل">نقل</option>
+          <option value="حافلة">حافلة</option>
+          <option value="سيارة توصيل">سيارة توصيل</option>
+          <option value="كورسة">كورسة</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </label>
+
+      <label>
+        وصف الخدمة
+        <textarea id="transportDescription" placeholder="اكتب تفاصيل الخدمة والنقل والتوصيل"></textarea>
+      </label>
+    </section>
+
+    <section class="form-section">
+      <h3>📍 خط السير والوجهات</h3>
+
+      <label>
+        خط السير والوجهات
+        <textarea id="transportRoute" placeholder="مثال: من قرية العجائجة إلى دائرة ندرومة والعكس"></textarea>
+      </label>
+
+      <label>
+        برنامج العمل وأيام وساعات العمل
+        <textarea id="transportSchedule" placeholder="مثال: يومياً من الساعة 07:00 صباحاً إلى 18:00 مساءً"></textarea>
+      </label>
+
+      <label>
+        الموقع على الخريطة
+        <input id="transportMap" placeholder="رابط Google Maps (اختياري)">
+      </label>
+    </section>
+
+    <section class="form-section">
+      <h3>📞 معلومات التواصل</h3>
+
+      <label>
+        رقم الهاتف
+        <input id="transportPhone" inputmode="tel" placeholder="رقم الهاتف">
+      </label>
+
+      <label>
+        رقم واتساب
+        <input id="transportWhatsapp" inputmode="tel" placeholder="رقم واتساب مع رمز الدولة">
+      </label>
+
+      <label>
+        رابط فيسبوك
+        <input id="transportFacebook" placeholder="https://facebook.com/...">
+      </label>
+
+      <label>
+        رابط إنستغرام
+        <input id="transportInstagram" placeholder="https://instagram.com/...">
+      </label>
+
+      <label>
+        رابط تواصل إضافي
+        <input id="transportSocial" placeholder="https://...">
+      </label>
+    </section>
+
+    <section class="form-section">
+      <h3>🖼️ الصور والفيديوهات</h3>
+
+      <label>
+        الصورة الرئيسية
+        <input id="transportImage" type="file" accept="image/*">
+        <small class="file-selection" id="transportImageStatus">لم يتم اختيار صورة بعد</small>
+      </label>
+
+      <label class="gallery-upload-label">
+        معرض الصور الإضافية
+        <input id="transportGallery" type="file" accept="image/*" multiple>
+        <small class="file-selection" id="transportGalleryStatus">يمكنك اختيار الصور الإضافية</small>
+      </label>
+
+      <label class="video-upload-label">
+        فيديوهات وسيلة النقل
+        <input id="transportVideos" type="file" accept="video/mp4,video/quicktime,video/webm,video/ogg" multiple>
+        <small class="file-selection" id="transportVideosStatus">لم يتم اختيار فيديوهات بعد</small>
+      </label>
+
+      <p class="form-hint">يمكنك إضافة صور وفيديوهات للتعريف بوسيلة النقل والخدمة.</p>
+    </section>
+
+    <div class="form-note">
+      <b>ملاحظة مهمة</b>
+      <span>جميع معلومات النقل والتوصيل اختيارية. يمكنك حفظ وسيلة النقل بالمعلومات المتوفرة لديك فقط.</span>
+    </div>
+
+    <div class="form-submit-status" id="transportSubmitStatus" aria-live="polite"></div>
+
+    <div class="add-form-actions">
+      <button class="preview-shop-btn" type="button" id="transportBackToShopForm">→ الرجوع إلى نموذج المحلات</button>
+      <button class="goldbtn" type="submit">✓ حفظ وسيلة النقل</button>
+    </div>
+
+  </form>
+
+  <div id="shopPreviewModal" class="shop-preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shopPreviewTitle">
+    <div class="shop-preview-card">
+      <button type="button" class="preview-close" id="closeShopPreview" aria-label="إغلاق">×</button>
+      <span class="preview-crown">♛</span>
+      <h2 id="shopPreviewTitle">معاينة بيانات المحل</h2>
+      <div id="shopPreviewContent"></div>
+      <button type="button" class="goldbtn" id="previewBackToForm">العودة إلى النموذج</button>
+    </div>
+  </div>
+
+</section>
+
+<section id="v24FacilitiesScreen" class="screen v24-screen">
+  <button class="back" data-back>→ رجوع</button>
+  <div id="v24FacilitiesContent"></div>
+</section>
+
+<section id="v24FacilityDetail" class="screen v24-screen">
+  <button class="back" data-back>→ رجوع</button>
+  <div id="v24FacilityDetailContent"></div>
+</section>
+
 </main>
-<footer>✦ محلات العجائجة ✦ <small>دليلك المحلي للتسوق والخدمات</small></footer>
+
+<footer>
+  ✦ محلات العجائجة ✦
+  <small>دليلك المحلي للتسوق والخدمات</small>
+</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=25"></script>
-<link rel="stylesheet" href="facilities.css?v=25"><script src="facilities.js?v=25"></script>
-</body></html>
+<script src="app.js?v=26"></script>
+<link rel="stylesheet" href="facilities.css?v=25">
+<script src="facilities.js?v=25"></script>
+
+</body>
+</html>
