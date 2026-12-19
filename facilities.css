@@ -7,3 +7,38 @@
 .v25-state{margin:15px 0;padding:18px;border:1px solid #8a682e;border-radius:14px;background:#17130d;color:#f4dda2;line-height:1.8}.v25-state p{color:#d0c3a7;overflow-wrap:anywhere}.v25-note{padding:11px;border:1px solid #725726;border-radius:10px;color:#d8c69c;background:#17130d;font-size:13px;line-height:1.7}.v25-btn{padding:10px 14px;border:1px solid #e4bf64;border-radius:10px;background:#a8791e;color:#160f04;font-weight:800}
 .v25-admin-tools{margin:12px 0 18px}.v25-admin-tools p{color:#c7b996}.v25-admin-list{display:grid;gap:9px}.v25-admin-card{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #735a2d;border-radius:13px;background:#111}.v25-admin-card>div{flex:1;min-width:0}.v25-admin-card b,.v25-admin-card small{display:block}.v25-admin-card small{color:#b9a77e;margin-top:4px}.v25-admin-card button{padding:8px 10px;border-radius:9px;border:1px solid #98743a;background:#241c0e;color:#f5d98c}.v25-form{display:grid;gap:13px}.v25-form label{display:grid;gap:6px;color:#e7cb83}.v25-form input,.v25-form textarea,.v25-form select{width:100%;padding:12px;border:1px solid #66502b;border-radius:10px;background:#090909;color:#f7f0df;font:inherit}.v25-form input[type=file]{padding:9px}.v25-form small{color:#b9a77e;font-size:12px}.v25-existing-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.v25-existing-photos label{font-size:12px}.v25-existing-photos img{width:100%;height:85px;object-fit:cover;border-radius:8px}.v25-form-actions{display:grid;gap:9px}.v25-form-actions>button:last-child{padding:12px;border:1px solid #65512f;border-radius:10px;background:#191919;color:#eee}
 @media(min-width:620px){.v25-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.v25-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.v25-gallery img{height:190px}}
+#v24Facilities {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: calc(100% - 28px);
+  max-width: 720px;
+  margin: 16px auto;
+  padding: 18px 12px;
+  box-sizing: border-box;
+  background: linear-gradient(
+    135deg, #30220c, #090909
+  ) !important;
+  color: #f8d77c !important;
+  border: 2px solid #d6ae53 !important;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px #0008;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.7;
+  direction: rtl;
+  cursor: pointer;
+}
+
+#v24Facilities * {
+  color: inherit !important;
+  background: transparent !important;
+  font-family: inherit;
+}
+
+#v24Facilities:active {
+  transform: scale(0.98);
+}
