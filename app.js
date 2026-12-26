@@ -755,22 +755,28 @@ async function adminAction(a){
  }
 
  if(a==='settings'){
+  let saved={};
+  try{
+   const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key','general').maybeSingle();
+   if(error)throw error;
+   saved=data?.setting_value||{};
+  }catch(err){console.error('Settings load:',err);}
   panel('إعدادات التطبيق',`
    <form id="settingsForm" class="form-card">
-    <label>اسم التطبيق
-     <input id="setName" value="${esc(localStorage.getItem('ma_appname')||'محلات العجائجة')}">
-    </label>
-    <label>رابط فيسبوك
-     <input id="setFb" value="${esc(localStorage.getItem('ma_fb')||'https://www.facebook.com/profile.php?id=61597404720277')}">
-    </label>
-    <button class="goldbtn">حفظ الإعدادات</button>
+    <label>اسم التطبيق<input id="setName" maxlength="80" value="${esc(saved.app_name||'بلدية جبالة')}"></label>
+    <label>الشعار التعريفي<input id="setTagline" maxlength="120" value="${esc(saved.tagline||'دليلك المحلي للتسوق والخدمات')}"></label>
+    <label>رابط فيسبوك<input id="setFb" type="url" value="${esc(saved.facebook_url||'')}"></label>
+    <button class="goldbtn" type="submit">حفظ الإعدادات على جميع الأجهزة</button>
    </form>`);
-
-  $('#settingsForm').onsubmit=e=>{
+  $('#settingsForm').onsubmit=async e=>{
    e.preventDefault();
-   localStorage.setItem('ma_appname',$('#setName').value);
-   localStorage.setItem('ma_fb',$('#setFb').value);
-   alert('تم حفظ الإعدادات على هذا الهاتف فقط');
+   const value={app_name:$('#setName').value.trim()||'بلدية جبالة',tagline:$('#setTagline').value.trim(),facebook_url:$('#setFb').value.trim()};
+   const {error}=await db.from('app_settings').upsert({setting_key:'general',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+   if(error){alert('تعذر حفظ الإعدادات: '+error.message);return;}
+   localStorage.setItem('ma_appname',value.app_name);
+   localStorage.setItem('ma_fb',value.facebook_url);
+   document.title=value.app_name;
+   alert('تم حفظ الإعدادات في قاعدة البيانات.');
   };
   return;
  }
