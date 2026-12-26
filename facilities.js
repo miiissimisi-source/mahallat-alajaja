@@ -83,5 +83,6 @@ $f('#v24FacilitiesContent').addEventListener('click',e=>{const c=e.target.closes
 $f('#v24FacilitiesScreen > [data-back]').addEventListener('click',e=>{e.stopPropagation();if(activeCategory){activeCategory='';renderGroups()}else{if(history.at(-1)==='v24FacilitiesScreen')history.pop();show('hub',false)}});
 $f('#v24FacilityDetail > [data-back]').addEventListener('click',e=>{e.stopPropagation();if(history.at(-1)==='v24FacilityDetail')history.pop();show('v24FacilitiesScreen',false)});
 document.addEventListener('click',e=>{if(e.target.closest('#v25ManageFacilities'))manageFacilities()});
+window.loadVillageFacilities=loadFacilities;
 loadFacilities();
 })();
