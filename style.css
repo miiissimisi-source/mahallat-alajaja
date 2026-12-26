@@ -571,3 +571,14 @@ body:has(#hub.active) .top,body:has(#hub.active)>footer{display:none}
 .vip-banner{margin:12px 0;padding:12px;border:1px solid #d5b15b;border-radius:12px;background:#2a1d08;color:#ffe39a;font-weight:800;text-align:center}
 .public-offer,.public-product{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:9px 0;padding:12px;border:1px solid #6b5428;border-radius:12px;background:#12100b;color:#f3e5c0}
 .public-offer p,.public-product p{flex-basis:100%;margin:0;color:#d4c7a6;white-space:pre-wrap}.public-offer small{color:#d9b75f}.public-product span{color:#f3cd70;font-weight:800}
+
+.tlemcen-facilities-entry{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 12px;padding:10px;border:1px solid #b68b38;border-radius:16px;background:linear-gradient(110deg,#17130b,#080808);color:#f5e2b3;text-align:right;cursor:pointer;box-shadow:0 8px 24px #0005}
+.tlemcen-facilities-entry img{width:92px;height:76px;object-fit:cover;border-radius:10px}
+.tlemcen-facilities-entry span{display:grid;gap:5px;flex:1}.tlemcen-facilities-entry b{font-size:14px}.tlemcen-facilities-entry small{font-size:11px;color:#cdbb92}.tlemcen-facilities-entry strong{font-size:26px;color:#e2bc65}
+.hub-push-button{display:block;width:100%;margin:10px 0;padding:13px;border:1px solid #94722f;border-radius:13px;background:#17140e;color:#f1d58c;font-weight:800;cursor:pointer}
+.v25-tlemcen-hero{position:relative;overflow:hidden;border-radius:16px;margin:0 0 14px;height:190px}
+.v25-tlemcen-hero img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.72)}
+.v25-tlemcen-hero span{position:absolute;right:14px;bottom:14px;color:#fff4d2;font-weight:900;text-shadow:0 2px 8px #000}
+.v25-source a{color:#d6ae59;text-decoration:underline}
+.v25-admin-tools label{display:grid;gap:7px;margin:10px 0;color:#d8c59c}
+.v25-admin-tools select{width:100%;padding:11px;border-radius:10px;background:#111;color:#f6e8c7;border:1px solid #80642f}
