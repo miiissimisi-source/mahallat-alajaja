@@ -561,3 +561,6 @@ body:has(#hub.active) .top,body:has(#hub.active)>footer{display:none}
 @media(min-width:560px){.village-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.village-card{min-height:140px}}
 
 .hub-admin-button{display:block;width:100%;margin:16px 0 0;padding:14px;border:1px solid #d6ae53;border-radius:14px;background:linear-gradient(120deg,#30220c,#090909);color:#ffe18a;font:800 15px inherit;cursor:pointer}
+
+.hit-villages{left:2.5%;bottom:1.5%;width:46%;height:6%;border:1px solid #d6ae53;background:#100d07dd;color:#ffe18a;font-weight:800;font-size:13px}
+.admin-village-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #5b4822;border-radius:12px;margin:8px 0;background:#111}.admin-village-row small{display:block;color:#c5ad73}.admin-village-row button{padding:8px 13px;border:1px solid #b58b37;border-radius:9px;background:#211908;color:#ffe18a}.admin-village-toggle{display:flex;align-items:center;gap:8px}
