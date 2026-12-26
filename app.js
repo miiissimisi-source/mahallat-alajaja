@@ -163,7 +163,7 @@ let activeHomeSub='';
 function renderCats(){
  $('#categories').innerHTML=cats.map(([n,i],k)=>`
   <button class="cat" data-cat="${n}" aria-label="${n}">
-   <img src="assets/${catImages[k]}.jpg" alt="">
+   <img src="${catImages[k]}.jpg" alt="">
    <span class="cat-label"><b>${n}</b><small>استكشف المحلات</small></span>
   </button>`).join('');
 
@@ -180,7 +180,7 @@ function renderHomeSubcategories(){
  $('#listingCount').textContent='6 أقسام';
  $('#shopList').innerHTML=`
   <div class="homebiz-poster">
-   <img src="assets/homebiz-reference.webp" alt="مشاريع منزلية: ستة أقسام">
+   <img src="homebiz-reference.webp" alt="مشاريع منزلية: ستة أقسام">
    <button class="poster-back" data-back aria-label="رجوع إلى الصفحة الرئيسية"></button>
    ${homebizSubs.map(([name],i)=>`<button class="poster-card poster-card-${i+1}" data-subcat="${name}" aria-label="فتح قسم ${name}"></button>`).join('')}
   </div>`;
@@ -188,7 +188,7 @@ function renderHomeSubcategories(){
 }
 
 function categoryCard(s,idx){
- const cover=s.image||`assets/category-backgrounds/${idx}.jpg`;
+ const cover=s.image||`${idx}.jpg`;
  const isTransport=s.category==='نقل وتوصيل';
  const title=isTransport?(s.owner_name||s.name||'وسيلة نقل'):s.name;
  const owner=isTransport?(s.subcategory||'وسيلة نقل'):(s.owner_name||'لا يوجد');
@@ -197,7 +197,7 @@ function categoryCard(s,idx){
  <button class="p22-shop" type="button" data-open="${esc(s.id)}" aria-label="فتح تفاصيل ${esc(title)}">
   <span class="p22-shop-image">
    <img src="${esc(cover)}" alt="صورة ${esc(title)}" loading="lazy"
-    onerror="this.onerror=null;this.src='assets/category-backgrounds/${idx}.jpg'">
+    onerror="this.onerror=null;this.src='${idx}.jpg'">
   </span>
   <span class="p22-shop-name">${esc(title)}</span>
   <span class="p22-owner">${esc(owner)}</span>
@@ -219,8 +219,8 @@ function renderList(cat,subcat=''){
  $('#listingCount').textContent=String(a.length);
 
  const art=subcat
-  ?`assets/${homebizSubs.find(x=>x[0]===subcat)?.[1]||'homebiz.jpg'}`
-  :`assets/poster22/${idx}.jpg`;
+  ?`${homebizSubs.find(x=>x[0]===subcat)?.[1]||'homebiz.jpg'}`
+  :`${idx}.jpg`;
 
  const emptyText=cat==='نقل وتوصيل'?'لا توجد وسائل نقل حالياً':'لا توجد محلات حالياً';
 
@@ -302,7 +302,7 @@ async function openShop(id){
  $('#shopDetailContent').innerHTML=`
  <div class="detail-page">
   <div class="luxury-page-banner detail-luxury-banner">
-   <img src="assets/shop-detail-design-reference.webp" alt="التصميم الذهبي المعتمد لصفحة التفاصيل">
+   <img src="shop-detail-design-reference.webp" alt="التصميم الذهبي المعتمد لصفحة التفاصيل">
    <div>
     <span>♛ محلات العجائجة</span>
     <strong>${detailTitle}</strong>
@@ -446,7 +446,7 @@ function panel(title,html){
 }
 
 function adminShopCard(s){
- const image=s.image||'assets/category-backgrounds/0.jpg';
+ const image=s.image||'0.jpg';
  const isTransport=s.category==='نقل وتوصيل';
  const title=isTransport?(s.owner_name||s.name||'وسيلة نقل'):s.name;
  const sub=isTransport?(s.subcategory||'نقل وتوصيل'):s.category;
