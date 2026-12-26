@@ -2,6 +2,36 @@ const SUPABASE_URL='https://svphdgavmjrmdsiohsvc.supabase.co';
 const SUPABASE_KEY='sb_publishable_-wmjM769whFWSgvBnzGkzg_QU7FzAE3';
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const PUSH_FUNCTION_URL=SUPABASE_URL+'/functions/v1/web-push';
+function base64UrlBytes(value){
+ const pad='='.repeat((4-value.length%4)%4);
+ const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function enablePushNotifications(){
+ const button=$('#enablePushBtn');
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+  alert('هذا المتصفح لا يدعم إشعارات الويب. افتح التطبيق عبر Chrome وثبّته على الهاتف.');return;
+ }
+ if(Notification.permission==='denied'){alert('إذن الإشعارات مرفوض من إعدادات المتصفح. فعّله من إعدادات الموقع ثم أعد المحاولة.');return}
+ const old=button?.textContent;if(button){button.disabled=true;button.textContent='جارٍ تفعيل الإشعارات...'}
+ try{
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('لم يتم السماح بالإشعارات.');
+  const registration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  const keyResponse=await fetch(PUSH_FUNCTION_URL+'?action=public-key');
+  const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.error||'تعذر تجهيز خدمة الإشعارات.');
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlBytes(keyData.publicKey)});
+  const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر حفظ الاشتراك.');
+  if(button)button.textContent='✓ الإشعارات مفعّلة على هذا الجهاز';
+  alert('تم تفعيل الإشعارات على هذا الجهاز بنجاح.');
+ }catch(err){alert('تعذر تفعيل الإشعارات: '+err.message);if(button)button.textContent=old||'تفعيل إشعارات الهاتف'}
+ finally{if(button)button.disabled=false}
+}
+
 const cats=[
  ['ملابس وأحذية','👟'],['مطاعم ومقاهي','☕'],['حلاقة وتجميل','✂️'],
  ['مواد البناء','🧱'],['مواد غذائية','🛒'],['صيدليات','💊'],
@@ -898,16 +928,46 @@ async function adminAction(a){
   let notice={};
   const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key','public_notice').maybeSingle();
   if(error)console.warn(error);else notice=data?.setting_value||{};
-  panel('الإعلانات والإشعارات العامة',`
-   <p class="muted">هذا إعلان يظهر للزوار داخل الصفحة الرئيسية للتطبيق. لا يتم إرسال إشعار هاتف تلقائي لأن ذلك يتطلب تفعيل خدمة Push وإذن المستخدم.</p>
-   <form id="noticeForm" class="form-card">
-    <label>عنوان الإعلان<input id="noticeTitle" maxlength="100" value="${esc(notice.title||'')}"></label>
-    <label>نص الإعلان<textarea id="noticeMessage" maxlength="1000">${esc(notice.message||'')}</textarea></label>
-    <label>رابط اختياري<input id="noticeLink" type="url" value="${esc(notice.link||'')}"></label>
-    <label><input id="noticeEnabled" type="checkbox" ${notice.enabled?'checked':''}> إظهار الإعلان للزوار</label>
-    <button class="goldbtn" type="submit">حفظ ونشر الإعلان</button>
-    <button type="button" id="noticeClear">إيقاف وحذف الإعلان المعروض</button>
-   </form>`);
+  const {data:{session}}=await db.auth.getSession();
+  let pushCount='غير متاح';
+  if(session?.access_token){
+   try{const r=await fetch(PUSH_FUNCTION_URL+'?action=count',{headers:{Authorization:'Bearer '+session.access_token}});const j=await r.json();if(r.ok)pushCount=String(j.count||0)}catch(_){}
+  }
+  panel('الإشعارات الفورية والإعلانات',`
+   <section class="form-card">
+    <h3>إشعارات الهاتف الفورية</h3>
+    <p class="muted">عدد الأجهزة التي فعّلت استقبال الإشعارات: <b>${esc(pushCount)}</b></p>
+    <p class="muted">على كل زائر تفعيل الإشعارات من هاتفه مرة واحدة. بعد ذلك تصل الرسائل حتى عندما يكون التطبيق مغلقاً، إذا سمح نظام الهاتف والمتصفح بذلك.</p>
+    <form id="pushSendForm">
+     <label>عنوان الإشعار<input id="pushTitle" required maxlength="100" placeholder="إعلان جديد من بلدية جبالة"></label>
+     <label>نص الإشعار<textarea id="pushBody" required maxlength="500" placeholder="اكتب الرسالة التي ستصل إلى الأجهزة المشتركة"></textarea></label>
+     <label>رابط داخل التطبيق (اختياري)<input id="pushUrl" placeholder="/"></label>
+     <button class="goldbtn" type="submit">إرسال إشعار فوري لكل المشتركين</button>
+    </form>
+    <p id="pushSendStatus" class="muted" aria-live="polite"></p>
+   </section>
+   <section class="form-card">
+    <h3>إعلان داخل الصفحة الرئيسية</h3>
+    <form id="noticeForm">
+     <label>عنوان الإعلان<input id="noticeTitle" maxlength="100" value="${esc(notice.title||'')}"></label>
+     <label>نص الإعلان<textarea id="noticeMessage" maxlength="1000">${esc(notice.message||'')}</textarea></label>
+     <label>رابط اختياري<input id="noticeLink" type="url" value="${esc(notice.link||'')}"></label>
+     <label><input id="noticeEnabled" type="checkbox" ${notice.enabled?'checked':''}> إظهار الإعلان للزوار</label>
+     <button class="goldbtn" type="submit">حفظ ونشر الإعلان</button>
+     <button type="button" id="noticeClear">إيقاف الإعلان</button>
+    </form>
+   </section>`);
+  $('#pushSendForm').onsubmit=async e=>{
+   e.preventDefault();const btn=e.currentTarget.querySelector('[type=submit]'),status=$('#pushSendStatus');
+   btn.disabled=true;status.textContent='جارٍ إرسال الإشعار...';
+   try{
+    const {data:{session:active}}=await db.auth.getSession();if(!active?.access_token)throw new Error('انتهت جلسة المدير. سجل الدخول مجدداً.');
+    const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+active.access_token},body:JSON.stringify({action:'send',title:$('#pushTitle').value.trim(),body:$('#pushBody').value.trim(),url:$('#pushUrl').value.trim()||'/'})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر إرسال الإشعار.');
+    status.textContent='تم الإرسال إلى '+result.sent+' جهاز. اشتراكات منتهية: '+result.expired+'، وأخطاء: '+result.failed+'.';
+   }catch(err){status.textContent='تعذر الإرسال: '+err.message}
+   finally{btn.disabled=false}
+  };
   $('#noticeForm').onsubmit=async e=>{
    e.preventDefault();const value={title:$('#noticeTitle').value.trim(),message:$('#noticeMessage').value.trim(),link:$('#noticeLink').value.trim(),enabled:$('#noticeEnabled').checked,updated_at:new Date().toISOString()};
    const {error}=await db.from('app_settings').upsert({setting_key:'public_notice',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
@@ -1415,7 +1475,7 @@ async function loadPublicNotice(){
 async function loadVillageDirectory(){
  const {data,error}=await db.from('directory_villages').select('id,name,image_url,sort_order,enabled').eq('enabled',true).order('sort_order').order('name');
  if(error)throw error;
- villages=data||[];
+ villages=data||[];window.directoryVillages=villages;
  const grid=$('#villageGrid');
  $('#hubVillageCount').textContent=villages.length+' قرية';
  grid.innerHTML=villages.length?villages.map(v=>'<button type="button" class="village-card" data-village="'+esc(v.id)+'"><b>'+esc(v.name)+'</b><small>المحلات والمرافق والخدمات</small></button>').join(''):'<div class="hub-empty">لا توجد قرى مفعّلة حالياً.</div>';
@@ -1430,6 +1490,7 @@ function enterVillage(id){
 }
 $('#villageGrid')?.addEventListener('click',e=>{const b=e.target.closest('[data-village]');if(b)enterVillage(b.dataset.village)});
 $('#hubAdminBtn')?.addEventListener('click',()=>show('login'));
+$('#enablePushBtn')?.addEventListener('click',enablePushNotifications);
 $('#hubSearchInput')?.addEventListener('input',()=>{
  const q=$('#hubSearchInput').value.trim().toLocaleLowerCase('ar'),box=$('#hubSearchResults');
  if(!q){box.classList.add('hidden');box.innerHTML='';return}
