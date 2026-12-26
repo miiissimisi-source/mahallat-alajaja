@@ -13,7 +13,7 @@ const transportTypes=['سيارة أجرة','نقل','حافلة','سيارة ت
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let shops=[],comments=[],currentShop=null,history=['home'],isAdmin=false;
+let shops=[],comments=[],currentShop=null,history=['hub'],isAdmin=false;\nlet villages=[],activeVillageId='alajaja',activeVillageName='العجائجة';
 
 function mapShop(s){
  return {...s,image:s.image_url||'',gallery:Array.isArray(s.gallery_images)?s.gallery_images:[],videos:Array.isArray(s.videos)?s.videos:[],social:s.social_url||'',likes:0};
@@ -211,9 +211,9 @@ function renderList(cat,subcat=''){
 
  const title=subcat||cat;
  const idx=cats.findIndex(([n])=>n===cat);
- const a=shops.filter(s=>s.category===cat&&(!subcat||s.subcategory===subcat));
+ const a=shops.filter(s=>s.village_id===activeVillageId&&s.category===cat&&(!subcat||s.subcategory===subcat));
 
- $('#listingTitle').textContent=title;
+ $('#listingTitle').textContent=title;\n const villageLabel=activeVillageName;
  $('#listingCount').textContent=String(a.length);
 
  const art=subcat
@@ -228,7 +228,7 @@ function renderList(cat,subcat=''){
     <img class="p22-art" src="${art}" alt="">
     <div class="p22-top">
      <button type="button" data-back class="p22-back" aria-label="رجوع">← رجوع</button>
-     <span>♛ محلات العجائجة</span>
+     <span>♛ ${esc(villageLabel)} · بلدية جبالة</span>
     </div>
     <h1>${esc(title)}</h1>
    </div>
@@ -1256,7 +1256,32 @@ document.querySelector('[data-home-dashboard]').addEventListener('click',()=>{
  show('home',false);
 });
 
-async function init(){
+
+async function loadVillageDirectory(){
+ const {data,error}=await db.from('directory_villages').select('id,name,image_url,sort_order,enabled').eq('enabled',true).order('sort_order').order('name');
+ if(error)throw error;
+ villages=data||[];
+ const grid=$('#villageGrid');
+ $('#hubVillageCount').textContent=villages.length+' قرية';
+ grid.innerHTML=villages.length?villages.map(v=>'<button type="button" class="village-card" data-village="'+esc(v.id)+'"><b>'+esc(v.name)+'</b><small>المحلات والمرافق والخدمات</small></button>').join(''):'<div class="hub-empty">لا توجد قرى مفعّلة حالياً.</div>';
+}
+function enterVillage(id){
+ const v=villages.find(x=>x.id===id); if(!v)return;
+ activeVillageId=v.id;activeVillageName=v.name;
+ $('#home .home-intro h1').textContent='اكتشف محلات وخدمات '+v.name;
+ $('#home .home-intro .eyebrow').textContent='مرحبا بكم في '+v.name;
+ const facilityTitle=$('#v24Facilities strong'); if(facilityTitle)facilityTitle.textContent='مرافق '+v.name;
+ history=['hub','home'];show('home',false);
+}
+$('#villageGrid')?.addEventListener('click',e=>{const b=e.target.closest('[data-village]');if(b)enterVillage(b.dataset.village)});
+$('#hubSearchInput')?.addEventListener('input',()=>{
+ const q=$('#hubSearchInput').value.trim().toLocaleLowerCase('ar'),box=$('#hubSearchResults');
+ if(!q){box.classList.add('hidden');box.innerHTML='';return}
+ const matches=shops.filter(s=>[s.name,s.owner_name,s.category,s.subcategory,s.address].some(v=>String(v||'').toLocaleLowerCase('ar').includes(q))).slice(0,30);
+ box.innerHTML=matches.length?matches.map(s=>{const v=villages.find(x=>x.id===s.village_id);return '<button type="button" data-open="'+esc(s.id)+'"><b>'+esc(s.name||s.owner_name||'محل')+'</b><small>'+esc(s.category||'')+' · '+esc(v?.name||'قرية غير محددة')+'</small></button>'}).join(''):'<div class="hub-empty">لا توجد نتائج مطابقة في القرى.</div>';
+ box.classList.remove('hidden');
+});
+\nasync function init(){
  renderCats();
 
  if(!db){
@@ -1264,7 +1289,7 @@ async function init(){
   return;
  }
 
- const {data:{session}}=await db.auth.getSession();
+ await loadVillageDirectory();\n const {data:{session}}=await db.auth.getSession();
 
  if(session){
   const {data:ok}=await db.rpc('is_app_admin');
