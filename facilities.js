@@ -59,6 +59,16 @@ function facilityForm(id=''){
  $f('#v25GalleryFiles').onchange=()=>{$f('#v25GalleryStatus').textContent=`تم اختيار ${$f('#v25GalleryFiles').files.length} صور جديدة`};
  $f('#v25Form').onsubmit=saveFacility;
 }
+async function uploadFacilityImage(file){
+ if(!file.type.startsWith('image/'))throw new Error('اختر ملف صورة صالحاً.');
+ const dataUrl=await compressImage(file,1400,.72);
+ const blob=await (await fetch(dataUrl)).blob();
+ const path='facilities/'+crypto.randomUUID()+'.jpg';
+ const {error}=await db.storage.from('app-media').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});
+ if(error)throw error;
+ const {data}=db.storage.from('app-media').getPublicUrl(path);
+ return data.publicUrl;
+}
 async function saveFacility(e){
  e.preventDefault(); if(!isAdmin){alert('انتهت جلسة المدير. سجل الدخول مجدداً.');return}
  const btn=e.currentTarget.querySelector('[type=submit]');btn.disabled=true;btn.textContent='جارٍ الحفظ...';
@@ -67,9 +77,9 @@ async function saveFacility(e){
   let gallery=retainedGallery.filter((_,i)=>!remove.includes(i));
   const files=[...($f('#v25GalleryFiles').files||[])];
   if(gallery.length+files.length>12)throw new Error('الحد الأقصى 12 صورة إضافية للمرفق.');
-  for(const file of files){if(!file.type.startsWith('image/'))throw new Error('اختر ملفات صور فقط.');gallery.push(await compressImage(file,1200,.68));}
+  for(const file of files){if(!file.type.startsWith('image/'))throw new Error('اختر ملفات صور فقط.');gallery.push(await uploadFacilityImage(file));}
   let main_image=facilities.find(x=>String(x.id)===String(editingId))?.main_image||null;
-  const mainFile=$f('#v25MainImage').files[0]; if(mainFile){if(!mainFile.type.startsWith('image/'))throw new Error('الصورة الرئيسية غير صالحة.');main_image=await compressImage(mainFile,1400,.72)}
+  const mainFile=$f('#v25MainImage').files[0]; if(mainFile){if(!mainFile.type.startsWith('image/'))throw new Error('الصورة الرئيسية غير صالحة.');main_image=await uploadFacilityImage(mainFile)}
   const row={village_id:window.currentVillageId||'alajaja',name:$f('#v25Name').value.trim(),category:$f('#v25Category').value,description:$f('#v25Description').value.trim()||null,services:$f('#v25Services').value.trim()||null,address:$f('#v25Address').value.trim()||null,map_url:$f('#v25Map').value.trim()||null,phone:$f('#v25Phone').value.trim()||null,whatsapp:$f('#v25Whatsapp').value.trim()||null,facebook_url:$f('#v25Facebook').value.trim()||null,website:$f('#v25Website').value.trim()||null,hours:$f('#v25Hours').value.trim()||null,main_image,gallery_images:gallery,updated_at:new Date().toISOString()};
   if(!row.name||!row.category)throw new Error('أدخل اسم المرفق واختر نوعه.');
   const result=editingId?await db.from('village_facilities').update(row).eq('id',editingId):await db.from('village_facilities').insert(row);
