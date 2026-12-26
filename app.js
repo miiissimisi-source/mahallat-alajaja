@@ -1409,7 +1409,7 @@ async function loadPublicNotice(){
  if(old)old.remove();
  if(!n.enabled||(!n.title&&!n.message))return;
  const el=document.createElement('aside');el.id='publicNotice';el.className='public-notice';
- el.innerHTML='<b>'+esc(n.title||'إعلان')+'</b><p>'+esc(n.message||'')+'</p>'+(n.link&&/^https?:\\/\\//i.test(n.link)?'<a href="'+esc(n.link)+'" target="_blank" rel="noopener">مزيد من المعلومات</a>':'');
+ el.innerHTML='<b>'+esc(n.title||'إعلان')+'</b><p>'+esc(n.message||'')+'</p>'+(n.link&&(n.link.startsWith('https://')||n.link.startsWith('http://'))?'<a href="'+esc(n.link)+'" target="_blank" rel="noopener">مزيد من المعلومات</a>':'');
  const hub=$('#hub');const search=hub?.querySelector('.hub-search');if(search)search.insertAdjacentElement('afterend',el);
 }
 async function loadVillageDirectory(){
