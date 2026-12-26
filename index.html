@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<meta name="app-build" content="v26-transport-form">
-<meta name="description" content="محلات العجائجة - اكتشف محلات وخدمات القرية">
+<meta name="app-build" content="v32-baladiya-hub">
+<meta name="description" content="بلدية جبالة - دليلك المحلي للتسوق والخدمات في قرى البلدية">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=25">
-<title>محلات العجائجة</title>
+<link rel="stylesheet" href="style.css?v=32">
+<title>بلدية جبالة</title>
 </head>
 <body>
 
@@ -18,7 +18,7 @@
   <div class="brand">
     <span class="crown">♛</span>
     <div>
-      <strong>محلات العجائجة</strong>
+      <strong>بلدية جبالة</strong>
       <small>دليلك المحلي للتسوق والخدمات</small>
     </div>
   </div>
@@ -27,9 +27,25 @@
 
 <main id="app">
 
-<section id="home" class="screen active home-screen">
+<section id="hub" class="screen hub-screen active">
+ <header class="hub-brand"><span class="hub-crown">♛</span><div><strong>بلدية جبالة</strong><small>دليلك المحلي للتسوق والخدمات</small></div></header>
+ <div class="hub-welcome"><span>مرحبا بكم</span><h1>اكتشف قريتك وخدماتها</h1><p>محلات، مشاريع منزلية ومرافق محلية في مكان واحد</p></div>
+ <label class="hub-search"><span>⌕</span><input id="hubSearchInput" placeholder="ابحث عن محل أو خدمة في جميع القرى" autocomplete="off"></label>
+ <div id="hubSearchResults" class="hub-search-results hidden"></div>
+ <div class="hub-section-title"><h2>قرى البلدية</h2><span id="hubVillageCount"></span></div>
+ <div id="villageGrid" class="village-grid"><div class="hub-loading">جارٍ تحميل القرى...</div></div>
+ <button type="button" id="tlemcenFacilitiesBtn" class="tlemcen-facilities-entry">
+  <img src="https://www.independentarabia.com/sites/default/files/styles/1200x630/public/article/mainimage/2023/07/29/807191-1593375582.jpg?itok=hiQtvfnt" alt="قلعة المشور في تلمسان" loading="lazy">
+  <span><b>المرافق العامة لولاية تلمسان</b><small>المؤسسات الثقافية والمعالم والخدمات العامة</small></span><strong>‹</strong>
+ </button>
+ <button type="button" id="enablePushBtn" class="hub-push-button">🔔 تفعيل إشعارات الهاتف</button>
+ <button type="button" id="hubAdminBtn" class="hub-admin-button">♛ دخول المدير إلى لوحة الإدارة</button>
+ <div class="hub-footer">♛ بلدية جبالة · دليلك المحلي</div>
+</section>
+
+<section id="home" class="screen home-screen">
   <div class="poster-hero">
-    <img src="assets/hero.jpg" alt="محلات العجائجة - دليلك المحلي للتسوق والخدمات">
+    <img src="hero.jpg" alt="محلات العجائجة - دليلك المحلي للتسوق والخدمات">
   </div>
 
   <div class="home-intro">
@@ -63,7 +79,7 @@
   <div id="categories" class="categories"></div>
 
   <button class="add-banner" id="addShopContact" aria-label="تواصل معنا لإضافة محل أو مشروع">
-    <img src="assets/add-banner.jpg" alt="هل تريد إضافة محلك أو مشروعك إلى دليل محلات العجائجة؟ تواصل معنا الآن">
+    <img src="add-banner.jpg" alt="هل تريد إضافة محلك أو مشروعك إلى دليل محلات العجائجة؟ تواصل معنا الآن">
   </button>
 
   <div class="home-actions">
@@ -96,7 +112,7 @@
 
 <section id="login" class="screen login-poster-screen">
   <div class="login-poster">
-    <img src="assets/admin-login-reference.png" alt="صفحة دخول مدير محلات العجائجة">
+    <img src="admin-login-reference.png" alt="صفحة دخول مدير محلات العجائجة">
     <form id="loginForm" class="login-poster-form" aria-label="تسجيل دخول المدير">
       <label class="poster-email">
         <span>البريد الإلكتروني</span>
@@ -114,7 +130,7 @@
 
 <section id="dashboard" class="screen admin-poster-screen">
   <div class="admin-poster">
-    <img src="assets/admin-dashboard-reference.png" alt="لوحة إدارة محلات العجائجة بالتصميم الأسود والذهبي">
+    <img src="admin-dashboard-reference.png" alt="لوحة إدارة محلات العجائجة بالتصميم الأسود والذهبي">
 
     <button class="dashboard-hit hit-home" data-home-dashboard aria-label="العودة للرئيسية"></button>
     <button class="dashboard-hit hit-bell" data-admin="notifications" aria-label="الإشعارات"></button>
@@ -131,6 +147,7 @@
     <button class="dashboard-hit hit-vip" data-admin="offers" aria-label="محلات VIP"></button>
     <button class="dashboard-hit hit-password" data-admin="settings" aria-label="تغيير كلمة المرور"></button>
     <button class="dashboard-hit hit-info" data-admin="stats" aria-label="معلومات التطبيق"></button>
+    <button class="dashboard-hit hit-villages" data-admin="villages" aria-label="إدارة القرى">إدارة القرى</button>
   </div>
 
   <button type="button" id="v25ManageFacilities" class="v25-admin-entry">
@@ -440,9 +457,9 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=26"></script>
-<link rel="stylesheet" href="facilities.css?v=25">
-<script src="facilities.js?v=25"></script>
+<script src="app.js?v=32"></script>
+<link rel="stylesheet" href="facilities.css?v=32">
+<script src="facilities.js?v=32"></script>
 
 </body>
 </html>

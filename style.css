@@ -543,3 +543,42 @@ body.category-open>.top,body.category-open>footer{display:none!important}
 .p22-shop-image{width:100%;aspect-ratio:1.7;overflow:hidden;border-radius:10px;background:#191207}.p22-shop-image img{width:100%;height:100%;object-fit:cover;display:block}
 .p22-shop-name{font-size:clamp(16px,4vw,24px);font-weight:800;color:#ffd46a;overflow-wrap:anywhere}.p22-owner{font-size:14px;color:#fff0cc}.p22-shop .p22-open{margin-top:4px;font-size:14px}
 .p22-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 8px;border:1px solid #9d742d;border-radius:16px;background:#100c06}.p22-empty strong{font-size:20px}.p22-crown{font-size:36px;color:#eab43d}.p22-foot{text-align:center;border-top:1px solid #a77625;padding:12px;color:#e8b84b;font-weight:bold}
+\n
+/* بلدية جبالة - بوابة القرى */
+.hub-screen{max-width:820px!important;padding:18px 14px 30px!important;margin:auto}
+body:has(#hub.active) .top,body:has(#hub.active)>footer{display:none}
+.hub-brand{display:flex;align-items:center;justify-content:center;gap:13px;padding:12px 8px 20px;border-bottom:1px solid #76591f}
+.hub-crown{display:grid;place-items:center;width:54px;height:54px;border:1px solid #d6ad4c;border-radius:17px;background:linear-gradient(145deg,#2a210f,#090909);color:#ffe18a;font-size:34px;box-shadow:0 0 18px #d5a42c22}
+.hub-brand strong,.hub-brand small{display:block;text-align:right}.hub-brand strong{font-size:25px;color:#ffe18a}.hub-brand small{font-size:12px;color:#cdb77d;margin-top:3px}
+.hub-welcome{text-align:center;padding:23px 5px 15px}.hub-welcome>span{color:#d6ae53;font-weight:800}.hub-welcome h1{font-size:clamp(22px,5vw,30px);color:#ffdf86;margin:6px 0}.hub-welcome p{color:#c7b995;font-size:13px;margin:0}
+.hub-search{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #c59a3d;border-radius:15px;background:#111;box-shadow:0 0 0 3px #30230e;color:#f4d47d}.hub-search span{font-size:24px}.hub-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:14px}
+.hub-section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 2px 13px}.hub-section-title h2{margin:0;color:#ffe18a;font-size:19px}.hub-section-title span{color:#c9ac65;font-size:12px}
+.village-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.village-card{position:relative;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:17px 9px;border:1px solid #9b772e;border-radius:17px;background:linear-gradient(145deg,#20190d,#080808 72%);color:#ffe18a;box-shadow:0 5px 16px #0008;cursor:pointer;font-family:inherit}
+.village-card:before{content:'♛';font-size:24px;color:#c99a36}.village-card b{font-size:15px}.village-card small{color:#bda978;font-size:11px}.village-card:active{transform:scale(.98)}
+.hub-search-results{margin-top:10px;border:1px solid #705523;border-radius:13px;overflow:hidden;background:#111}.hub-search-results button{display:block;width:100%;padding:12px;text-align:right;border:0;border-bottom:1px solid #3d3019;background:#111;color:#f5e5bc;font:inherit}.hub-search-results small{display:block;color:#bca46d;font-size:11px;margin-top:4px}.hub-loading,.hub-empty{grid-column:1/-1;text-align:center;padding:22px;border:1px dashed #705523;border-radius:13px;color:#cbb67f}
+.hub-footer{text-align:center;margin-top:24px;padding:15px;color:#b99546;border-top:1px solid #4e3a18;font-size:12px}
+@media(min-width:560px){.village-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.village-card{min-height:140px}}
+
+.hub-admin-button{display:block;width:100%;margin:16px 0 0;padding:14px;border:1px solid #d6ae53;border-radius:14px;background:linear-gradient(120deg,#30220c,#090909);color:#ffe18a;font:800 15px inherit;cursor:pointer}
+
+.hit-villages{left:2.5%;bottom:1.5%;width:46%;height:6%;border:1px solid #d6ae53;background:#100d07dd;color:#ffe18a;font-weight:800;font-size:13px}
+.admin-village-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #5b4822;border-radius:12px;margin:8px 0;background:#111}.admin-village-row small{display:block;color:#c5ad73}.admin-village-row button{padding:8px 13px;border:1px solid #b58b37;border-radius:9px;background:#211908;color:#ffe18a}.admin-village-toggle{display:flex;align-items:center;gap:8px}
+
+.public-notice{margin:14px 0;padding:14px 16px;border:1px solid #c49a43;border-radius:14px;background:linear-gradient(120deg,#211707,#0d0d0d);color:#f6df9d;box-shadow:0 8px 24px #0006}
+.public-notice b{display:block;font-size:16px}.public-notice p{margin:7px 0;color:#f2e8ce;line-height:1.7;white-space:pre-wrap}.public-notice a{color:#f7c85f;text-decoration:underline}
+.vip-mark{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid #d7b65e;border-radius:20px;color:#f6d77e;font-size:11px;white-space:nowrap}
+.vip-banner{margin:12px 0;padding:12px;border:1px solid #d5b15b;border-radius:12px;background:#2a1d08;color:#ffe39a;font-weight:800;text-align:center}
+.public-offer,.public-product{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:9px 0;padding:12px;border:1px solid #6b5428;border-radius:12px;background:#12100b;color:#f3e5c0}
+.public-offer p,.public-product p{flex-basis:100%;margin:0;color:#d4c7a6;white-space:pre-wrap}.public-offer small{color:#d9b75f}.public-product span{color:#f3cd70;font-weight:800}
+
+.tlemcen-facilities-entry{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 12px;padding:10px;border:1px solid #b68b38;border-radius:16px;background:linear-gradient(110deg,#17130b,#080808);color:#f5e2b3;text-align:right;cursor:pointer;box-shadow:0 8px 24px #0005}
+.tlemcen-facilities-entry img{width:92px;height:76px;object-fit:cover;border-radius:10px}
+.tlemcen-facilities-entry span{display:grid;gap:5px;flex:1}.tlemcen-facilities-entry b{font-size:14px}.tlemcen-facilities-entry small{font-size:11px;color:#cdbb92}.tlemcen-facilities-entry strong{font-size:26px;color:#e2bc65}
+.hub-push-button{display:block;width:100%;margin:10px 0;padding:13px;border:1px solid #94722f;border-radius:13px;background:#17140e;color:#f1d58c;font-weight:800;cursor:pointer}
+.v25-tlemcen-hero{position:relative;overflow:hidden;border-radius:16px;margin:0 0 14px;height:190px}
+.v25-tlemcen-hero img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.72)}
+.v25-tlemcen-hero span{position:absolute;right:14px;bottom:14px;color:#fff4d2;font-weight:900;text-shadow:0 2px 8px #000}
+.v25-source a{color:#d6ae59;text-decoration:underline}
+.v25-admin-tools label{display:grid;gap:7px;margin:10px 0;color:#d8c59c}
+.v25-admin-tools select{width:100%;padding:11px;border-radius:10px;background:#111;color:#f6e8c7;border:1px solid #80642f}

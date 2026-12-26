@@ -2,6 +2,36 @@ const SUPABASE_URL='https://svphdgavmjrmdsiohsvc.supabase.co';
 const SUPABASE_KEY='sb_publishable_-wmjM769whFWSgvBnzGkzg_QU7FzAE3';
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const PUSH_FUNCTION_URL=SUPABASE_URL+'/functions/v1/web-push';
+function base64UrlBytes(value){
+ const pad='='.repeat((4-value.length%4)%4);
+ const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function enablePushNotifications(){
+ const button=$('#enablePushBtn');
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+  alert('هذا المتصفح لا يدعم إشعارات الويب. افتح التطبيق عبر Chrome وثبّته على الهاتف.');return;
+ }
+ if(Notification.permission==='denied'){alert('إذن الإشعارات مرفوض من إعدادات المتصفح. فعّله من إعدادات الموقع ثم أعد المحاولة.');return}
+ const old=button?.textContent;if(button){button.disabled=true;button.textContent='جارٍ تفعيل الإشعارات...'}
+ try{
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('لم يتم السماح بالإشعارات.');
+  const registration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  const keyResponse=await fetch(PUSH_FUNCTION_URL+'?action=public-key',{headers:{apikey:SUPABASE_KEY}});
+  const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.error||'تعذر تجهيز خدمة الإشعارات.');
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlBytes(keyData.publicKey)});
+  const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر حفظ الاشتراك.');
+  if(button)button.textContent='✓ الإشعارات مفعّلة على هذا الجهاز';
+  alert('تم تفعيل الإشعارات على هذا الجهاز بنجاح.');
+ }catch(err){alert('تعذر تفعيل الإشعارات: '+err.message);if(button)button.textContent=old||'تفعيل إشعارات الهاتف'}
+ finally{if(button)button.disabled=false}
+}
+
 const cats=[
  ['ملابس وأحذية','👟'],['مطاعم ومقاهي','☕'],['حلاقة وتجميل','✂️'],
  ['مواد البناء','🧱'],['مواد غذائية','🛒'],['صيدليات','💊'],
@@ -13,7 +43,8 @@ const transportTypes=['سيارة أجرة','نقل','حافلة','سيارة ت
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let shops=[],comments=[],currentShop=null,history=['home'],isAdmin=false;
+let shops=[],comments=[],currentShop=null,history=['hub'],isAdmin=false;
+let villages=[],activeVillageId='alajaja',activeVillageName='العجائجة';
 
 function mapShop(s){
  return {...s,image:s.image_url||'',gallery:Array.isArray(s.gallery_images)?s.gallery_images:[],videos:Array.isArray(s.videos)?s.videos:[],social:s.social_url||'',likes:0};
@@ -40,13 +71,24 @@ function compressImage(file,maxSide=1100,quality=.68){
  });
 }
 
-async function collectGallery(input){
+const IMAGE_BUCKET='app-media';
+async function uploadImageFile(file,folder='shops',maxSide=1200,quality=.7){
+ const dataUrl=await compressImage(file,maxSide,quality);
+ const blob=await (await fetch(dataUrl)).blob();
+ const path=folder+'/'+crypto.randomUUID()+'.jpg';
+ const {error}=await db.storage.from(IMAGE_BUCKET).upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});
+ if(error)throw error;
+ const {data}=db.storage.from(IMAGE_BUCKET).getPublicUrl(path);
+ return data.publicUrl;
+}
+
+async function collectGallery(input,folder='shops'){
  const files=[...(input?.files||[])];
  if(files.length>6)throw new Error('يمكن إضافة 6 صور إضافية كحد أقصى في كل مرة.');
  const out=[];
  for(const file of files){
   if(!file.type.startsWith('image/'))continue;
-  out.push(await compressImage(file));
+  out.push(await uploadImageFile(file,folder));
  }
  return out;
 }
@@ -162,7 +204,7 @@ let activeHomeSub='';
 function renderCats(){
  $('#categories').innerHTML=cats.map(([n,i],k)=>`
   <button class="cat" data-cat="${n}" aria-label="${n}">
-   <img src="assets/${catImages[k]}.jpg" alt="">
+   <img src="${catImages[k]}.jpg" alt="">
    <span class="cat-label"><b>${n}</b><small>استكشف المحلات</small></span>
   </button>`).join('');
 
@@ -179,7 +221,7 @@ function renderHomeSubcategories(){
  $('#listingCount').textContent='6 أقسام';
  $('#shopList').innerHTML=`
   <div class="homebiz-poster">
-   <img src="assets/homebiz-reference.webp" alt="مشاريع منزلية: ستة أقسام">
+   <img src="homebiz-reference.webp" alt="مشاريع منزلية: ستة أقسام">
    <button class="poster-back" data-back aria-label="رجوع إلى الصفحة الرئيسية"></button>
    ${homebizSubs.map(([name],i)=>`<button class="poster-card poster-card-${i+1}" data-subcat="${name}" aria-label="فتح قسم ${name}"></button>`).join('')}
   </div>`;
@@ -187,7 +229,7 @@ function renderHomeSubcategories(){
 }
 
 function categoryCard(s,idx){
- const cover=s.image||`assets/category-backgrounds/${idx}.jpg`;
+ const cover=s.image||`${idx}.jpg`;
  const isTransport=s.category==='نقل وتوصيل';
  const title=isTransport?(s.owner_name||s.name||'وسيلة نقل'):s.name;
  const owner=isTransport?(s.subcategory||'وسيلة نقل'):(s.owner_name||'لا يوجد');
@@ -196,9 +238,9 @@ function categoryCard(s,idx){
  <button class="p22-shop" type="button" data-open="${esc(s.id)}" aria-label="فتح تفاصيل ${esc(title)}">
   <span class="p22-shop-image">
    <img src="${esc(cover)}" alt="صورة ${esc(title)}" loading="lazy"
-    onerror="this.onerror=null;this.src='assets/category-backgrounds/${idx}.jpg'">
+    onerror="this.onerror=null;this.src='${idx}.jpg'">
   </span>
-  <span class="p22-shop-name">${esc(title)}</span>
+  <span class="p22-shop-name">${esc(title)}${s.is_vip?' <b class="vip-mark">♛ VIP</b>':''}</span>
   <span class="p22-owner">${esc(owner)}</span>
   <span class="p22-open">عرض التفاصيل ←</span>
  </button>`;
@@ -211,14 +253,15 @@ function renderList(cat,subcat=''){
 
  const title=subcat||cat;
  const idx=cats.findIndex(([n])=>n===cat);
- const a=shops.filter(s=>s.category===cat&&(!subcat||s.subcategory===subcat));
+ const a=shops.filter(s=>s.village_id===activeVillageId&&s.category===cat&&(!subcat||s.subcategory===subcat)).sort((x,y)=>Number(!!y.is_vip)-Number(!!x.is_vip));
 
  $('#listingTitle').textContent=title;
+ const villageLabel=activeVillageName;
  $('#listingCount').textContent=String(a.length);
 
  const art=subcat
-  ?`assets/${homebizSubs.find(x=>x[0]===subcat)?.[1]||'homebiz.jpg'}`
-  :`assets/poster22/${idx}.jpg`;
+  ?`${homebizSubs.find(x=>x[0]===subcat)?.[1]||'homebiz.jpg'}`
+  :`${idx}.jpg`;
 
  const emptyText=cat==='نقل وتوصيل'?'لا توجد وسائل نقل حالياً':'لا توجد محلات حالياً';
 
@@ -228,7 +271,7 @@ function renderList(cat,subcat=''){
     <img class="p22-art" src="${art}" alt="">
     <div class="p22-top">
      <button type="button" data-back class="p22-back" aria-label="رجوع">← رجوع</button>
-     <span>♛ محلات العجائجة</span>
+     <span>♛ ${esc(villageLabel)} · بلدية جبالة</span>
     </div>
     <h1>${esc(title)}</h1>
    </div>
@@ -300,7 +343,7 @@ async function openShop(id){
  $('#shopDetailContent').innerHTML=`
  <div class="detail-page">
   <div class="luxury-page-banner detail-luxury-banner">
-   <img src="assets/shop-detail-design-reference.webp" alt="التصميم الذهبي المعتمد لصفحة التفاصيل">
+   <img src="shop-detail-design-reference.webp" alt="التصميم الذهبي المعتمد لصفحة التفاصيل">
    <div>
     <span>♛ محلات العجائجة</span>
     <strong>${detailTitle}</strong>
@@ -339,6 +382,9 @@ async function openShop(id){
    <div class="contact-grid">${phone}${whatsapp}${social}${facebook}${instagram}${mapLink}</div>
   </section>
 
+  ${s.is_vip?'<div class="vip-banner">♛ هذا المحل من شركاء VIP المميزين</div>':''}
+  ${(s.offers||[]).length?'<section class="detail-panel"><h2>العروض الحالية</h2>'+s.offers.map(o=>'<article class="public-offer"><b>'+esc(o.title||'عرض')+'</b><p>'+esc(o.description||'')+'</p>'+(o.end_date?'<small>ينتهي في '+esc(o.end_date)+'</small>':'')+'</article>').join('')+'</section>':''}
+  ${(s.products||[]).length?'<section class="detail-panel"><h2>المنتجات والأسعار</h2>'+s.products.map(p=>'<article class="public-product"><b>'+esc(p.name||'منتج')+'</b><span>'+esc(p.price||'السعر غير محدد')+'</span><p>'+esc(p.description||'')+'</p></article>').join('')+'</section>':''}
   <section class="detail-panel">
    <div class="detail-section-heading">
     <h2>معرض الصور</h2>
@@ -444,7 +490,7 @@ function panel(title,html){
 }
 
 function adminShopCard(s){
- const image=s.image||'assets/category-backgrounds/0.jpg';
+ const image=s.image||'0.jpg';
  const isTransport=s.category==='نقل وتوصيل';
  const title=isTransport?(s.owner_name||s.name||'وسيلة نقل'):s.name;
  const sub=isTransport?(s.subcategory||'نقل وتوصيل'):s.category;
@@ -645,7 +691,7 @@ function editShop(id){
   const file=$('#editShopImage').files[0];
   if(file){
    try{
-    row.image_url=await compressImage(file,1400,.72);
+    row.image_url=await uploadImageFile(file,'shops',1400,.72);
    }catch(err){
     alert('تعذر تجهيز الصورة: '+(err.message||err));
     return;
@@ -701,9 +747,39 @@ function editShop(id){
  };
 }
 
-function adminAction(a){
+async function adminAction(a){
  if(!isAdmin){
   alert('يجب تسجيل دخول المدير أولاً');
+  return;
+ }
+
+ if(a==='villages'){
+  const rows=villages.map(v=>`<article class="admin-village-row"><div><b>${esc(v.name)}</b><small>${v.enabled?'مفعّلة':'مخفية'} · ترتيب ${v.sort_order}</small></div><button type="button" data-village-edit="${esc(v.id)}">تعديل</button></article>`).join('');
+  panel('إدارة قرى بلدية جبالة',`
+   <form id="villageAdminForm" class="form-card">
+    <h3 id="villageFormTitle">إضافة قرية</h3>
+    <label>معرّف القرية (باللاتينية دون مسافات)<input id="villageId" required pattern="[a-zA-Z0-9_-]+" placeholder="v19"></label>
+    <label>اسم القرية<input id="villageName" required maxlength="100" placeholder="اسم القرية"></label>
+    <label>ترتيب الظهور<input id="villageOrder" type="number" min="1" value="19" required></label>
+    <label class="admin-village-toggle"><input id="villageEnabled" type="checkbox" checked> إظهار القرية للزوار</label>
+    <button class="goldbtn" type="submit">حفظ القرية</button>
+    <button type="button" id="villageFormReset">تفريغ النموذج لإضافة قرية</button>
+   </form>
+   <div class="admin-village-list">${rows}</div>`);
+  const reset=()=>{ $('#villageAdminForm').reset();$('#villageId').disabled=false;$('#villageFormTitle').textContent='إضافة قرية';$('#villageOrder').value=String(villages.length+1); };
+  $('#villageFormReset').onclick=reset;
+  document.querySelectorAll('[data-village-edit]').forEach(b=>b.onclick=()=>{
+   const v=villages.find(x=>x.id===b.dataset.villageEdit);if(!v)return;
+   $('#villageId').value=v.id;$('#villageId').disabled=true;$('#villageName').value=v.name;$('#villageOrder').value=v.sort_order;$('#villageEnabled').checked=v.enabled;$('#villageFormTitle').textContent='تعديل '+v.name;
+   $('#villageAdminForm').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('#villageAdminForm').onsubmit=async e=>{
+   e.preventDefault();
+   const id=$('#villageId').value.trim(),value={id,name:$('#villageName').value.trim(),sort_order:Number($('#villageOrder').value),enabled:$('#villageEnabled').checked};
+   const {error}=await db.from('directory_villages').upsert(value,{onConflict:'id'});
+   if(error){alert('تعذر حفظ القرية: '+error.message);return;}
+   await loadVillageDirectory();reset();adminAction('villages');alert('تم حفظ بيانات القرية.');
+  };
   return;
  }
 
@@ -753,32 +829,159 @@ function adminAction(a){
  }
 
  if(a==='settings'){
+  let saved={};
+  try{
+   const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key','general').maybeSingle();
+   if(error)throw error;
+   saved=data?.setting_value||{};
+  }catch(err){console.error('Settings load:',err);}
   panel('إعدادات التطبيق',`
    <form id="settingsForm" class="form-card">
-    <label>اسم التطبيق
-     <input id="setName" value="${esc(localStorage.getItem('ma_appname')||'محلات العجائجة')}">
-    </label>
-    <label>رابط فيسبوك
-     <input id="setFb" value="${esc(localStorage.getItem('ma_fb')||'https://www.facebook.com/profile.php?id=61597404720277')}">
-    </label>
-    <button class="goldbtn">حفظ الإعدادات</button>
+    <label>اسم التطبيق<input id="setName" maxlength="80" value="${esc(saved.app_name||'بلدية جبالة')}"></label>
+    <label>الشعار التعريفي<input id="setTagline" maxlength="120" value="${esc(saved.tagline||'دليلك المحلي للتسوق والخدمات')}"></label>
+    <label>رابط فيسبوك<input id="setFb" type="url" value="${esc(saved.facebook_url||'')}"></label>
+    <button class="goldbtn" type="submit">حفظ الإعدادات على جميع الأجهزة</button>
    </form>`);
-
-  $('#settingsForm').onsubmit=e=>{
+  $('#settingsForm').onsubmit=async e=>{
    e.preventDefault();
-   localStorage.setItem('ma_appname',$('#setName').value);
-   localStorage.setItem('ma_fb',$('#setFb').value);
-   alert('تم حفظ الإعدادات على هذا الهاتف فقط');
+   const value={app_name:$('#setName').value.trim()||'بلدية جبالة',tagline:$('#setTagline').value.trim(),facebook_url:$('#setFb').value.trim()};
+   const {error}=await db.from('app_settings').upsert({setting_key:'general',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+   if(error){alert('تعذر حفظ الإعدادات: '+error.message);return;}
+   localStorage.setItem('ma_appname',value.app_name);
+   localStorage.setItem('ma_fb',value.facebook_url);
+   document.title=value.app_name;
+   alert('تم حفظ الإعدادات في قاعدة البيانات.');
   };
   return;
  }
 
- let titles={
-  products:'المنتجات والأسعار',
-  notifications:'إرسال الإشعارات',
-  offers:'الإعلانات والعروض'
- };
- panel(titles[a]||'إعدادات','<p>هذه الوظيفة لم تُربط بعد.</p>');
+ if(a==='offers'){
+  const vip=shops.filter(x=>x.is_vip);
+  panel('إدارة VIP والإعلانات',`
+   <p class="muted">فعّل شارة VIP للمحل ليظهر ضمن المحلات المميزة. يمكنك أيضاً إضافة عرض مرتبط بكل محل.</p>
+   <h3>محلات VIP</h3>
+   ${shops.map(x=>`<article class="admin-village-row"><div><b>${esc(x.name||x.owner_name||'محل')}</b><small>${esc(x.category||'')} · ${x.is_vip?'مميز حالياً':'عادي'}</small></div><button type="button" data-vip-toggle="${esc(x.id)}">${x.is_vip?'إلغاء VIP':'تفعيل VIP'}</button></article>`).join('')||'<p>لا توجد محلات.</p>'}
+   <h3>إضافة عرض لمحل</h3>
+   <form id="offerForm" class="form-card">
+    <label>المحل<select id="offerShop" required><option value="">اختر المحل</option>${shops.map(x=>`<option value="${esc(x.id)}">${esc(x.name||x.owner_name||'محل')}</option>`).join('')}</select></label>
+    <label>عنوان العرض<input id="offerTitle" required maxlength="100" placeholder="مثلاً: تخفيضات نهاية الأسبوع"></label>
+    <label>تفاصيل العرض<textarea id="offerDescription" maxlength="500"></textarea></label>
+    <label>تاريخ نهاية العرض (اختياري)<input id="offerEnd" type="date"></label>
+    <button class="goldbtn" type="submit">حفظ العرض</button>
+   </form>
+   <h3>العروض المسجلة</h3>
+   ${shops.flatMap(x=>(Array.isArray(x.offers)?x.offers:[]).map((o,i)=>`<article class="admin-village-row"><div><b>${esc(o.title||'عرض')}</b><small>${esc(x.name||'محل')} · ${esc(o.description||'')}</small></div><button class="danger" type="button" data-offer-delete="${esc(x.id)}" data-offer-index="${i}">حذف</button></article>`)).join('')||'<p>لا توجد عروض بعد.</p>'}
+  `);
+  $('#offerForm').onsubmit=async e=>{
+   e.preventDefault();const id=$('#offerShop').value,shop=shops.find(x=>x.id===id);if(!shop)return;
+   const offers=[...(shop.offers||[]),{id:crypto.randomUUID(),title:$('#offerTitle').value.trim(),description:$('#offerDescription').value.trim(),end_date:$('#offerEnd').value||null,created_at:new Date().toISOString()}];
+   const {error}=await db.from('shops').update({offers}).eq('id',id);
+   if(error){alert('تعذر حفظ العرض: '+error.message);return}
+   await loadData();adminAction('offers');alert('تم حفظ العرض.');
+  };
+  $('#adminPanel').querySelectorAll('[data-vip-toggle]').forEach(b=>b.onclick=async()=>{
+   const shop=shops.find(x=>x.id===b.dataset.vipToggle);if(!shop)return;
+   const {error}=await db.from('shops').update({is_vip:!shop.is_vip}).eq('id',shop.id);
+   if(error){alert('تعذر تحديث VIP: '+error.message);return}
+   await loadData();adminAction('offers');
+  });
+  $('#adminPanel').querySelectorAll('[data-offer-delete]').forEach(b=>b.onclick=async()=>{
+   const shop=shops.find(x=>x.id===b.dataset.offerDelete);if(!shop)return;
+   const offers=[...(shop.offers||[])];offers.splice(Number(b.dataset.offerIndex),1);
+   const {error}=await db.from('shops').update({offers}).eq('id',shop.id);
+   if(error){alert('تعذر حذف العرض: '+error.message);return}
+   await loadData();adminAction('offers');
+  });
+  return;
+ }
+
+ if(a==='products'){
+  panel('إدارة المنتجات والأسعار',`
+   <p class="muted">المنتجات تحفظ داخل بيانات المحل المرتبط بها.</p>
+   <form id="productForm" class="form-card">
+    <label>المحل<select id="productShop" required><option value="">اختر المحل</option>${shops.map(x=>`<option value="${esc(x.id)}">${esc(x.name||x.owner_name||'محل')}</option>`).join('')}</select></label>
+    <label>اسم المنتج<input id="productName" required maxlength="100"></label>
+    <label>السعر<input id="productPrice" maxlength="60" placeholder="مثلاً 250 دج"></label>
+    <label>الوصف<input id="productDescription" maxlength="250"></label>
+    <button class="goldbtn" type="submit">إضافة المنتج</button>
+   </form>
+   ${shops.flatMap(x=>(Array.isArray(x.products)?x.products:[]).map((p,i)=>`<article class="admin-village-row"><div><b>${esc(p.name||'منتج')}</b><small>${esc(x.name||'محل')} · ${esc(p.price||'السعر غير محدد')}</small></div><button class="danger" type="button" data-product-delete="${esc(x.id)}" data-product-index="${i}">حذف</button></article>`)).join('')||'<p>لا توجد منتجات مسجلة.</p>'}
+  `);
+  $('#productForm').onsubmit=async e=>{
+   e.preventDefault();const id=$('#productShop').value,shop=shops.find(x=>x.id===id);if(!shop)return;
+   const products=[...(shop.products||[]),{id:crypto.randomUUID(),name:$('#productName').value.trim(),price:$('#productPrice').value.trim(),description:$('#productDescription').value.trim()}];
+   const {error}=await db.from('shops').update({products}).eq('id',id);
+   if(error){alert('تعذر حفظ المنتج: '+error.message);return}
+   await loadData();adminAction('products');alert('تم حفظ المنتج.');
+  };
+  $('#adminPanel').querySelectorAll('[data-product-delete]').forEach(b=>b.onclick=async()=>{
+   const shop=shops.find(x=>x.id===b.dataset.productDelete);if(!shop)return;
+   const products=[...(shop.products||[])];products.splice(Number(b.dataset.productIndex),1);
+   const {error}=await db.from('shops').update({products}).eq('id',shop.id);
+   if(error){alert('تعذر حذف المنتج: '+error.message);return}
+   await loadData();adminAction('products');
+  });
+  return;
+ }
+
+ if(a==='notifications'){
+  let notice={};
+  const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key','public_notice').maybeSingle();
+  if(error)console.warn(error);else notice=data?.setting_value||{};
+  const {data:{session}}=await db.auth.getSession();
+  let pushCount='غير متاح';
+  if(session?.access_token){
+   try{const r=await fetch(PUSH_FUNCTION_URL+'?action=count',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token}});const j=await r.json();if(r.ok)pushCount=String(j.count||0)}catch(_){}
+  }
+  panel('الإشعارات الفورية والإعلانات',`
+   <section class="form-card">
+    <h3>إشعارات الهاتف الفورية</h3>
+    <p class="muted">عدد الأجهزة التي فعّلت استقبال الإشعارات: <b>${esc(pushCount)}</b></p>
+    <p class="muted">على كل زائر تفعيل الإشعارات من هاتفه مرة واحدة. بعد ذلك تصل الرسائل حتى عندما يكون التطبيق مغلقاً، إذا سمح نظام الهاتف والمتصفح بذلك.</p>
+    <form id="pushSendForm">
+     <label>عنوان الإشعار<input id="pushTitle" required maxlength="100" placeholder="إعلان جديد من بلدية جبالة"></label>
+     <label>نص الإشعار<textarea id="pushBody" required maxlength="500" placeholder="اكتب الرسالة التي ستصل إلى الأجهزة المشتركة"></textarea></label>
+     <label>رابط داخل التطبيق (اختياري)<input id="pushUrl" placeholder="/"></label>
+     <button class="goldbtn" type="submit">إرسال إشعار فوري لكل المشتركين</button>
+    </form>
+    <p id="pushSendStatus" class="muted" aria-live="polite"></p>
+   </section>
+   <section class="form-card">
+    <h3>إعلان داخل الصفحة الرئيسية</h3>
+    <form id="noticeForm">
+     <label>عنوان الإعلان<input id="noticeTitle" maxlength="100" value="${esc(notice.title||'')}"></label>
+     <label>نص الإعلان<textarea id="noticeMessage" maxlength="1000">${esc(notice.message||'')}</textarea></label>
+     <label>رابط اختياري<input id="noticeLink" type="url" value="${esc(notice.link||'')}"></label>
+     <label><input id="noticeEnabled" type="checkbox" ${notice.enabled?'checked':''}> إظهار الإعلان للزوار</label>
+     <button class="goldbtn" type="submit">حفظ ونشر الإعلان</button>
+     <button type="button" id="noticeClear">إيقاف الإعلان</button>
+    </form>
+   </section>`);
+  $('#pushSendForm').onsubmit=async e=>{
+   e.preventDefault();const btn=e.currentTarget.querySelector('[type=submit]'),status=$('#pushSendStatus');
+   btn.disabled=true;status.textContent='جارٍ إرسال الإشعار...';
+   try{
+    const {data:{session:active}}=await db.auth.getSession();if(!active?.access_token)throw new Error('انتهت جلسة المدير. سجل الدخول مجدداً.');
+    const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+active.access_token},body:JSON.stringify({action:'send',title:$('#pushTitle').value.trim(),body:$('#pushBody').value.trim(),url:$('#pushUrl').value.trim()||'/'})});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر إرسال الإشعار.');
+    status.textContent='تم الإرسال إلى '+result.sent+' جهاز. اشتراكات منتهية: '+result.expired+'، وأخطاء: '+result.failed+'.';
+   }catch(err){status.textContent='تعذر الإرسال: '+err.message}
+   finally{btn.disabled=false}
+  };
+  $('#noticeForm').onsubmit=async e=>{
+   e.preventDefault();const value={title:$('#noticeTitle').value.trim(),message:$('#noticeMessage').value.trim(),link:$('#noticeLink').value.trim(),enabled:$('#noticeEnabled').checked,updated_at:new Date().toISOString()};
+   const {error}=await db.from('app_settings').upsert({setting_key:'public_notice',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+   if(error){alert('تعذر نشر الإعلان: '+error.message);return}
+   await loadPublicNotice();alert('تم حفظ الإعلان.');
+  };
+  $('#noticeClear').onclick=async()=>{
+   const value={title:'',message:'',link:'',enabled:false,updated_at:new Date().toISOString()};
+   const {error}=await db.from('app_settings').upsert({setting_key:'public_notice',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+   if(error){alert('تعذر إيقاف الإعلان: '+error.message);return}
+   await loadPublicNotice();adminAction('notifications');
+  };
+  return;
+ }
 }
 
 $('#categories').addEventListener('click',e=>{
@@ -898,8 +1101,8 @@ document.addEventListener('click',async e=>{
 
 $('#homeBtn').onclick=()=>{
  activeHomeSub='';
- history=['home'];
- show('home',false);
+ history=['hub'];
+ show('hub',false);
 };
 
 $('#addShopContact').onclick=()=>window.open(
@@ -975,8 +1178,8 @@ $('#loginForm').onsubmit=async e=>{
 $('#logoutBtn').onclick=async()=>{
  await db.auth.signOut();
  isAdmin=false;
- history=['home'];
- show('home',false);
+ history=['hub'];
+ show('hub',false);
 };
 
 function previewValue(id){
@@ -1074,7 +1277,7 @@ $('#shopForm').onsubmit=async e=>{
  let image_url='';
  try{
   const f=$('#shopImage').files[0];
-  if(f)image_url=await compressImage(f,1400,.72);
+  if(f)image_url=await uploadImageFile(f,'shops',1400,.72);
  }catch(err){
   alert('تعذر تجهيز الصورة الرئيسية: '+(err.message||err));
   resetButton();
@@ -1094,6 +1297,7 @@ $('#shopForm').onsubmit=async e=>{
  }
 
  const row={
+  village_id:activeVillageId,
   name,category,subcategory,gallery_images,
   description:$('#shopDescription').value.trim()||null,
   address:$('#shopAddress').value.trim()||null,
@@ -1181,7 +1385,7 @@ $('#transportForm')?.addEventListener('submit',async e=>{
 
  try{
   const imageFile=$('#transportImage').files[0];
-  if(imageFile)image_url=await compressImage(imageFile,1400,.72);
+  if(imageFile)image_url=await uploadImageFile(imageFile,'shops',1400,.72);
 
   gallery_images=await collectGallery($('#transportGallery'));
   validateShopVideoFiles($('#transportVideos'));
@@ -1194,6 +1398,7 @@ $('#transportForm')?.addEventListener('submit',async e=>{
  }
 
  const row={
+  village_id:activeVillageId,
   name:owner||'وسيلة نقل',
   category:'نقل وتوصيل',
   subcategory:type,
@@ -1252,8 +1457,46 @@ $('#transportForm')?.addEventListener('submit',async e=>{
 
 document.querySelector('[data-home-dashboard]').addEventListener('click',()=>{
  activeHomeSub='';
- history=['home'];
- show('home',false);
+ history=['hub'];
+ show('hub',false);
+});
+
+
+async function loadPublicNotice(){
+ const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key','public_notice').maybeSingle();
+ if(error){console.warn('Public notice:',error);return}
+ const n=data?.setting_value||{}, old=$('#publicNotice');
+ if(old)old.remove();
+ if(!n.enabled||(!n.title&&!n.message))return;
+ const el=document.createElement('aside');el.id='publicNotice';el.className='public-notice';
+ el.innerHTML='<b>'+esc(n.title||'إعلان')+'</b><p>'+esc(n.message||'')+'</p>'+(n.link&&(n.link.startsWith('https://')||n.link.startsWith('http://'))?'<a href="'+esc(n.link)+'" target="_blank" rel="noopener">مزيد من المعلومات</a>':'');
+ const hub=$('#hub');const search=hub?.querySelector('.hub-search');if(search)search.insertAdjacentElement('afterend',el);
+}
+async function loadVillageDirectory(){
+ const {data,error}=await db.from('directory_villages').select('id,name,image_url,sort_order,enabled').eq('enabled',true).order('sort_order').order('name');
+ if(error)throw error;
+ villages=data||[];window.directoryVillages=villages;
+ const grid=$('#villageGrid');
+ $('#hubVillageCount').textContent=villages.length+' قرية';
+ grid.innerHTML=villages.length?villages.map(v=>'<button type="button" class="village-card" data-village="'+esc(v.id)+'"><b>'+esc(v.name)+'</b><small>المحلات والمرافق والخدمات</small></button>').join(''):'<div class="hub-empty">لا توجد قرى مفعّلة حالياً.</div>';
+}
+function enterVillage(id){
+ const v=villages.find(x=>x.id===id); if(!v)return;
+ activeVillageId=v.id;activeVillageName=v.name;window.currentVillageId=v.id;window.currentVillageName=v.name;window.loadVillageFacilities?.();
+ $('#home .home-intro h1').textContent='اكتشف محلات وخدمات '+v.name;
+ $('#home .home-intro .eyebrow').textContent='مرحبا بكم في '+v.name;
+ const facilityTitle=$('#v24Facilities strong'); if(facilityTitle)facilityTitle.textContent='مرافق '+v.name;
+ history=['hub','home'];show('home',false);
+}
+$('#villageGrid')?.addEventListener('click',e=>{const b=e.target.closest('[data-village]');if(b)enterVillage(b.dataset.village)});
+$('#hubAdminBtn')?.addEventListener('click',()=>show('login'));
+$('#enablePushBtn')?.addEventListener('click',enablePushNotifications);
+$('#hubSearchInput')?.addEventListener('input',()=>{
+ const q=$('#hubSearchInput').value.trim().toLocaleLowerCase('ar'),box=$('#hubSearchResults');
+ if(!q){box.classList.add('hidden');box.innerHTML='';return}
+ const matches=shops.filter(s=>[s.name,s.owner_name,s.category,s.subcategory,s.address].some(v=>String(v||'').toLocaleLowerCase('ar').includes(q))).slice(0,30);
+ box.innerHTML=matches.length?matches.map(s=>{const v=villages.find(x=>x.id===s.village_id);return '<button type="button" data-open="'+esc(s.id)+'"><b>'+esc(s.name||s.owner_name||'محل')+'</b><small>'+esc(s.category||'')+' · '+esc(v?.name||'قرية غير محددة')+'</small></button>'}).join(''):'<div class="hub-empty">لا توجد نتائج مطابقة في القرى.</div>';
+ box.classList.remove('hidden');
 });
 
 async function init(){
@@ -1264,6 +1507,8 @@ async function init(){
   return;
  }
 
+ await loadVillageDirectory();
+ await loadPublicNotice();
  const {data:{session}}=await db.auth.getSession();
 
  if(session){
@@ -1277,6 +1522,7 @@ async function init(){
   console.error(e);
   alert('تعذر تحميل البيانات من قاعدة البيانات: '+e.message);
  }
+ show('hub',false);
 
  if('serviceWorker'in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
