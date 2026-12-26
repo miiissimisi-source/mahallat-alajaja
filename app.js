@@ -13,7 +13,8 @@ const transportTypes=['سيارة أجرة','نقل','حافلة','سيارة ت
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let shops=[],comments=[],currentShop=null,history=['hub'],isAdmin=false;\nlet villages=[],activeVillageId='alajaja',activeVillageName='العجائجة';
+let shops=[],comments=[],currentShop=null,history=['hub'],isAdmin=false;
+let villages=[],activeVillageId='alajaja',activeVillageName='العجائجة';
 
 function mapShop(s){
  return {...s,image:s.image_url||'',gallery:Array.isArray(s.gallery_images)?s.gallery_images:[],videos:Array.isArray(s.videos)?s.videos:[],social:s.social_url||'',likes:0};
@@ -213,7 +214,8 @@ function renderList(cat,subcat=''){
  const idx=cats.findIndex(([n])=>n===cat);
  const a=shops.filter(s=>s.village_id===activeVillageId&&s.category===cat&&(!subcat||s.subcategory===subcat));
 
- $('#listingTitle').textContent=title;\n const villageLabel=activeVillageName;
+ $('#listingTitle').textContent=title;
+ const villageLabel=activeVillageName;
  $('#listingCount').textContent=String(a.length);
 
  const art=subcat
@@ -898,8 +900,8 @@ document.addEventListener('click',async e=>{
 
 $('#homeBtn').onclick=()=>{
  activeHomeSub='';
- history=['home'];
- show('home',false);
+ history=['hub'];
+ show('hub',false);
 };
 
 $('#addShopContact').onclick=()=>window.open(
@@ -1094,6 +1096,7 @@ $('#shopForm').onsubmit=async e=>{
  }
 
  const row={
+  village_id:activeVillageId,
   name,category,subcategory,gallery_images,
   description:$('#shopDescription').value.trim()||null,
   address:$('#shopAddress').value.trim()||null,
@@ -1194,6 +1197,7 @@ $('#transportForm')?.addEventListener('submit',async e=>{
  }
 
  const row={
+  village_id:activeVillageId,
   name:owner||'وسيلة نقل',
   category:'نقل وتوصيل',
   subcategory:type,
@@ -1252,8 +1256,8 @@ $('#transportForm')?.addEventListener('submit',async e=>{
 
 document.querySelector('[data-home-dashboard]').addEventListener('click',()=>{
  activeHomeSub='';
- history=['home'];
- show('home',false);
+ history=['hub'];
+ show('hub',false);
 });
 
 
@@ -1281,7 +1285,8 @@ $('#hubSearchInput')?.addEventListener('input',()=>{
  box.innerHTML=matches.length?matches.map(s=>{const v=villages.find(x=>x.id===s.village_id);return '<button type="button" data-open="'+esc(s.id)+'"><b>'+esc(s.name||s.owner_name||'محل')+'</b><small>'+esc(s.category||'')+' · '+esc(v?.name||'قرية غير محددة')+'</small></button>'}).join(''):'<div class="hub-empty">لا توجد نتائج مطابقة في القرى.</div>';
  box.classList.remove('hidden');
 });
-\nasync function init(){
+
+async function init(){
  renderCats();
 
  if(!db){
@@ -1289,7 +1294,8 @@ $('#hubSearchInput')?.addEventListener('input',()=>{
   return;
  }
 
- await loadVillageDirectory();\n const {data:{session}}=await db.auth.getSession();
+ await loadVillageDirectory();
+ const {data:{session}}=await db.auth.getSession();
 
  if(session){
   const {data:ok}=await db.rpc('is_app_admin');
