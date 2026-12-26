@@ -1,4 +1,4 @@
-const CACHE = 'baladiya-jebala-v29';
+const CACHE = 'baladiya-jebala-v30';
 const FILES = [
  './','./index.html','./style.css','./app.js','./facilities.js','./facilities.css',
  './manifest.webmanifest','./icon.svg',
