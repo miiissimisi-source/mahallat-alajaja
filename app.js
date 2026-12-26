@@ -811,12 +811,103 @@ async function adminAction(a){
   return;
  }
 
- let titles={
-  products:'المنتجات والأسعار',
-  notifications:'إرسال الإشعارات',
-  offers:'الإعلانات والعروض'
- };
- panel(titles[a]||'إعدادات','<p>هذه الوظيفة لم تُربط بعد.</p>');
+ if(a==='offers'){
+  const vip=shops.filter(x=>x.is_vip);
+  panel('إدارة VIP والإعلانات',`
+   <p class="muted">فعّل شارة VIP للمحل ليظهر ضمن المحلات المميزة. يمكنك أيضاً إضافة عرض مرتبط بكل محل.</p>
+   <h3>محلات VIP</h3>
+   ${shops.map(x=>`<article class="admin-village-row"><div><b>${esc(x.name||x.owner_name||'محل')}</b><small>${esc(x.category||'')} · ${x.is_vip?'مميز حالياً':'عادي'}</small></div><button type="button" data-vip-toggle="${esc(x.id)}">${x.is_vip?'إلغاء VIP':'تفعيل VIP'}</button></article>`).join('')||'<p>لا توجد محلات.</p>'}
+   <h3>إضافة عرض لمحل</h3>
+   <form id="offerForm" class="form-card">
+    <label>المحل<select id="offerShop" required><option value="">اختر المحل</option>${shops.map(x=>`<option value="${esc(x.id)}">${esc(x.name||x.owner_name||'محل')}</option>`).join('')}</select></label>
+    <label>عنوان العرض<input id="offerTitle" required maxlength="100" placeholder="مثلاً: تخفيضات نهاية الأسبوع"></label>
+    <label>تفاصيل العرض<textarea id="offerDescription" maxlength="500"></textarea></label>
+    <label>تاريخ نهاية العرض (اختياري)<input id="offerEnd" type="date"></label>
+    <button class="goldbtn" type="submit">حفظ العرض</button>
+   </form>
+   <h3>العروض المسجلة</h3>
+   ${shops.flatMap(x=>(Array.isArray(x.offers)?x.offers:[]).map((o,i)=>`<article class="admin-village-row"><div><b>${esc(o.title||'عرض')}</b><small>${esc(x.name||'محل')} · ${esc(o.description||'')}</small></div><button class="danger" type="button" data-offer-delete="${esc(x.id)}" data-offer-index="${i}">حذف</button></article>`)).join('')||'<p>لا توجد عروض بعد.</p>'}
+  `);
+  $('#offerForm').onsubmit=async e=>{
+   e.preventDefault();const id=$('#offerShop').value,shop=shops.find(x=>x.id===id);if(!shop)return;
+   const offers=[...(shop.offers||[]),{id:crypto.randomUUID(),title:$('#offerTitle').value.trim(),description:$('#offerDescription').value.trim(),end_date:$('#offerEnd').value||null,created_at:new Date().toISOString()}];
+   const {error}=await db.from('shops').update({offers}).eq('id',id);
+   if(error){alert('تعذر حفظ العرض: '+error.message);return}
+   await loadData();adminAction('offers');alert('تم حفظ العرض.');
+  };
+  $('#adminPanel').querySelectorAll('[data-vip-toggle]').forEach(b=>b.onclick=async()=>{
+   const shop=shops.find(x=>x.id===b.dataset.vipToggle);if(!shop)return;
+   const {error}=await db.from('shops').update({is_vip:!shop.is_vip}).eq('id',shop.id);
+   if(error){alert('تعذر تحديث VIP: '+error.message);return}
+   await loadData();adminAction('offers');
+  });
+  $('#adminPanel').querySelectorAll('[data-offer-delete]').forEach(b=>b.onclick=async()=>{
+   const shop=shops.find(x=>x.id===b.dataset.offerDelete);if(!shop)return;
+   const offers=[...(shop.offers||[])];offers.splice(Number(b.dataset.offerIndex),1);
+   const {error}=await db.from('shops').update({offers}).eq('id',shop.id);
+   if(error){alert('تعذر حذف العرض: '+error.message);return}
+   await loadData();adminAction('offers');
+  });
+  return;
+ }
+
+ if(a==='products'){
+  panel('إدارة المنتجات والأسعار',`
+   <p class="muted">المنتجات تحفظ داخل بيانات المحل المرتبط بها.</p>
+   <form id="productForm" class="form-card">
+    <label>المحل<select id="productShop" required><option value="">اختر المحل</option>${shops.map(x=>`<option value="${esc(x.id)}">${esc(x.name||x.owner_name||'محل')}</option>`).join('')}</select></label>
+    <label>اسم المنتج<input id="productName" required maxlength="100"></label>
+    <label>السعر<input id="productPrice" maxlength="60" placeholder="مثلاً 250 دج"></label>
+    <label>الوصف<input id="productDescription" maxlength="250"></label>
+    <button class="goldbtn" type="submit">إضافة المنتج</button>
+   </form>
+   ${shops.flatMap(x=>(Array.isArray(x.products)?x.products:[]).map((p,i)=>`<article class="admin-village-row"><div><b>${esc(p.name||'منتج')}</b><small>${esc(x.name||'محل')} · ${esc(p.price||'السعر غير محدد')}</small></div><button class="danger" type="button" data-product-delete="${esc(x.id)}" data-product-index="${i}">حذف</button></article>`)).join('')||'<p>لا توجد منتجات مسجلة.</p>'}
+  `);
+  $('#productForm').onsubmit=async e=>{
+   e.preventDefault();const id=$('#productShop').value,shop=shops.find(x=>x.id===id);if(!shop)return;
+   const products=[...(shop.products||[]),{id:crypto.randomUUID(),name:$('#productName').value.trim(),price:$('#productPrice').value.trim(),description:$('#productDescription').value.trim()}];
+   const {error}=await db.from('shops').update({products}).eq('id',id);
+   if(error){alert('تعذر حفظ المنتج: '+error.message);return}
+   await loadData();adminAction('products');alert('تم حفظ المنتج.');
+  };
+  $('#adminPanel').querySelectorAll('[data-product-delete]').forEach(b=>b.onclick=async()=>{
+   const shop=shops.find(x=>x.id===b.dataset.productDelete);if(!shop)return;
+   const products=[...(shop.products||[])];products.splice(Number(b.dataset.productIndex),1);
+   const {error}=await db.from('shops').update({products}).eq('id',shop.id);
+   if(error){alert('تعذر حذف المنتج: '+error.message);return}
+   await loadData();adminAction('products');
+  });
+  return;
+ }
+
+ if(a==='notifications'){
+  let notice={};
+  const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key','public_notice').maybeSingle();
+  if(error)console.warn(error);else notice=data?.setting_value||{};
+  panel('الإعلانات والإشعارات العامة',`
+   <p class="muted">هذا إعلان يظهر للزوار داخل الصفحة الرئيسية للتطبيق. لا يتم إرسال إشعار هاتف تلقائي لأن ذلك يتطلب تفعيل خدمة Push وإذن المستخدم.</p>
+   <form id="noticeForm" class="form-card">
+    <label>عنوان الإعلان<input id="noticeTitle" maxlength="100" value="${esc(notice.title||'')}"></label>
+    <label>نص الإعلان<textarea id="noticeMessage" maxlength="1000">${esc(notice.message||'')}</textarea></label>
+    <label>رابط اختياري<input id="noticeLink" type="url" value="${esc(notice.link||'')}"></label>
+    <label><input id="noticeEnabled" type="checkbox" ${notice.enabled?'checked':''}> إظهار الإعلان للزوار</label>
+    <button class="goldbtn" type="submit">حفظ ونشر الإعلان</button>
+    <button type="button" id="noticeClear">إيقاف وحذف الإعلان المعروض</button>
+   </form>`);
+  $('#noticeForm').onsubmit=async e=>{
+   e.preventDefault();const value={title:$('#noticeTitle').value.trim(),message:$('#noticeMessage').value.trim(),link:$('#noticeLink').value.trim(),enabled:$('#noticeEnabled').checked,updated_at:new Date().toISOString()};
+   const {error}=await db.from('app_settings').upsert({setting_key:'public_notice',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+   if(error){alert('تعذر نشر الإعلان: '+error.message);return}
+   await loadPublicNotice();alert('تم حفظ الإعلان.');
+  };
+  $('#noticeClear').onclick=async()=>{
+   const value={title:'',message:'',link:'',enabled:false,updated_at:new Date().toISOString()};
+   const {error}=await db.from('app_settings').upsert({setting_key:'public_notice',setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+   if(error){alert('تعذر إيقاف الإعلان: '+error.message);return}
+   await loadPublicNotice();adminAction('notifications');
+  };
+  return;
+ }
 }
 
 $('#categories').addEventListener('click',e=>{
@@ -1297,6 +1388,16 @@ document.querySelector('[data-home-dashboard]').addEventListener('click',()=>{
 });
 
 
+async function loadPublicNotice(){
+ const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key','public_notice').maybeSingle();
+ if(error){console.warn('Public notice:',error);return}
+ const n=data?.setting_value||{}, old=$('#publicNotice');
+ if(old)old.remove();
+ if(!n.enabled||(!n.title&&!n.message))return;
+ const el=document.createElement('aside');el.id='publicNotice';el.className='public-notice';
+ el.innerHTML='<b>'+esc(n.title||'إعلان')+'</b><p>'+esc(n.message||'')+'</p>'+(n.link&&/^https?:\\/\\//i.test(n.link)?'<a href="'+esc(n.link)+'" target="_blank" rel="noopener">مزيد من المعلومات</a>':'');
+ const hub=$('#hub');const search=hub?.querySelector('.hub-search');if(search)search.insertAdjacentElement('afterend',el);
+}
 async function loadVillageDirectory(){
  const {data,error}=await db.from('directory_villages').select('id,name,image_url,sort_order,enabled').eq('enabled',true).order('sort_order').order('name');
  if(error)throw error;
@@ -1332,6 +1433,7 @@ async function init(){
  }
 
  await loadVillageDirectory();
+ await loadPublicNotice();
  const {data:{session}}=await db.auth.getSession();
 
  if(session){
