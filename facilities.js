@@ -19,7 +19,7 @@ function facilityError(err){
 }
 async function loadFacilities(){
  if(!window.supabase || typeof db==='undefined' || !db){facilityError('تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت.');return}
- const {data,error}=await db.from('village_facilities').select('*').order('category').order('name');
+ const {data,error}=await db.from('village_facilities').select('*').eq('village_id',window.currentVillageId||'alajaja').order('category').order('name');
  if(error){facilityError(error);return}
  facilities=data||[]; renderGroups();
 }
@@ -70,7 +70,7 @@ async function saveFacility(e){
   for(const file of files){if(!file.type.startsWith('image/'))throw new Error('اختر ملفات صور فقط.');gallery.push(await compressImage(file,1200,.68));}
   let main_image=facilities.find(x=>String(x.id)===String(editingId))?.main_image||null;
   const mainFile=$f('#v25MainImage').files[0]; if(mainFile){if(!mainFile.type.startsWith('image/'))throw new Error('الصورة الرئيسية غير صالحة.');main_image=await compressImage(mainFile,1400,.72)}
-  const row={name:$f('#v25Name').value.trim(),category:$f('#v25Category').value,description:$f('#v25Description').value.trim()||null,services:$f('#v25Services').value.trim()||null,address:$f('#v25Address').value.trim()||null,map_url:$f('#v25Map').value.trim()||null,phone:$f('#v25Phone').value.trim()||null,whatsapp:$f('#v25Whatsapp').value.trim()||null,facebook_url:$f('#v25Facebook').value.trim()||null,website:$f('#v25Website').value.trim()||null,hours:$f('#v25Hours').value.trim()||null,main_image,gallery_images:gallery,updated_at:new Date().toISOString()};
+  const row={village_id:window.currentVillageId||'alajaja',name:$f('#v25Name').value.trim(),category:$f('#v25Category').value,description:$f('#v25Description').value.trim()||null,services:$f('#v25Services').value.trim()||null,address:$f('#v25Address').value.trim()||null,map_url:$f('#v25Map').value.trim()||null,phone:$f('#v25Phone').value.trim()||null,whatsapp:$f('#v25Whatsapp').value.trim()||null,facebook_url:$f('#v25Facebook').value.trim()||null,website:$f('#v25Website').value.trim()||null,hours:$f('#v25Hours').value.trim()||null,main_image,gallery_images:gallery,updated_at:new Date().toISOString()};
   if(!row.name||!row.category)throw new Error('أدخل اسم المرفق واختر نوعه.');
   const result=editingId?await db.from('village_facilities').update(row).eq('id',editingId):await db.from('village_facilities').insert(row);
   if(result.error)throw result.error;
@@ -80,7 +80,7 @@ async function saveFacility(e){
 async function deleteFacility(id){if(!confirm('هل تريد حذف هذا المرفق؟ لا يمكن التراجع عن الحذف.'))return;const {error}=await db.from('village_facilities').delete().eq('id',id);if(error){alert('تعذر الحذف: '+error.message);return}await loadFacilities();manageFacilities()}
 $f('#v24Facilities').addEventListener('click',openFacilities);
 $f('#v24FacilitiesContent').addEventListener('click',e=>{const c=e.target.closest('[data-v25-category]');if(c){renderList(c.dataset.v25Category);return}const d=e.target.closest('[data-v25-detail]');if(d){renderDetail(d.dataset.v25Detail);show('v24FacilityDetail')}});
-$f('#v24FacilitiesScreen > [data-back]').addEventListener('click',e=>{e.stopPropagation();if(activeCategory){activeCategory='';renderGroups()}else{if(history.at(-1)==='v24FacilitiesScreen')history.pop();show('home',false)}});
+$f('#v24FacilitiesScreen > [data-back]').addEventListener('click',e=>{e.stopPropagation();if(activeCategory){activeCategory='';renderGroups()}else{if(history.at(-1)==='v24FacilitiesScreen')history.pop();show('hub',false)}});
 $f('#v24FacilityDetail > [data-back]').addEventListener('click',e=>{e.stopPropagation();if(history.at(-1)==='v24FacilityDetail')history.pop();show('v24FacilitiesScreen',false)});
 document.addEventListener('click',e=>{if(e.target.closest('#v25ManageFacilities'))manageFacilities()});
 loadFacilities();
