@@ -1267,7 +1267,7 @@ async function loadVillageDirectory(){
 }
 function enterVillage(id){
  const v=villages.find(x=>x.id===id); if(!v)return;
- activeVillageId=v.id;activeVillageName=v.name;
+ activeVillageId=v.id;activeVillageName=v.name;window.currentVillageId=v.id;window.currentVillageName=v.name;window.loadVillageFacilities?.();
  $('#home .home-intro h1').textContent='اكتشف محلات وخدمات '+v.name;
  $('#home .home-intro .eyebrow').textContent='مرحبا بكم في '+v.name;
  const facilityTitle=$('#v24Facilities strong'); if(facilityTitle)facilityTitle.textContent='مرافق '+v.name;
