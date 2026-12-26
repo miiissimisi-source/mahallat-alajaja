@@ -709,6 +709,36 @@ async function adminAction(a){
   return;
  }
 
+ if(a==='villages'){
+  const rows=villages.map(v=>`<article class="admin-village-row"><div><b>${esc(v.name)}</b><small>${v.enabled?'مفعّلة':'مخفية'} · ترتيب ${v.sort_order}</small></div><button type="button" data-village-edit="${esc(v.id)}">تعديل</button></article>`).join('');
+  panel('إدارة قرى بلدية جبالة',`
+   <form id="villageAdminForm" class="form-card">
+    <h3 id="villageFormTitle">إضافة قرية</h3>
+    <label>معرّف القرية (باللاتينية دون مسافات)<input id="villageId" required pattern="[a-zA-Z0-9_-]+" placeholder="v19"></label>
+    <label>اسم القرية<input id="villageName" required maxlength="100" placeholder="اسم القرية"></label>
+    <label>ترتيب الظهور<input id="villageOrder" type="number" min="1" value="19" required></label>
+    <label class="admin-village-toggle"><input id="villageEnabled" type="checkbox" checked> إظهار القرية للزوار</label>
+    <button class="goldbtn" type="submit">حفظ القرية</button>
+    <button type="button" id="villageFormReset">تفريغ النموذج لإضافة قرية</button>
+   </form>
+   <div class="admin-village-list">${rows}</div>`);
+  const reset=()=>{ $('#villageAdminForm').reset();$('#villageId').disabled=false;$('#villageFormTitle').textContent='إضافة قرية';$('#villageOrder').value=String(villages.length+1); };
+  $('#villageFormReset').onclick=reset;
+  document.querySelectorAll('[data-village-edit]').forEach(b=>b.onclick=()=>{
+   const v=villages.find(x=>x.id===b.dataset.villageEdit);if(!v)return;
+   $('#villageId').value=v.id;$('#villageId').disabled=true;$('#villageName').value=v.name;$('#villageOrder').value=v.sort_order;$('#villageEnabled').checked=v.enabled;$('#villageFormTitle').textContent='تعديل '+v.name;
+   $('#villageAdminForm').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('#villageAdminForm').onsubmit=async e=>{
+   e.preventDefault();
+   const id=$('#villageId').value.trim(),value={id,name:$('#villageName').value.trim(),sort_order:Number($('#villageOrder').value),enabled:$('#villageEnabled').checked};
+   const {error}=await db.from('directory_villages').upsert(value,{onConflict:'id'});
+   if(error){alert('تعذر حفظ القرية: '+error.message);return;}
+   await loadVillageDirectory();reset();adminAction('villages');alert('تم حفظ بيانات القرية.');
+  };
+  return;
+ }
+
  if(a==='add'){
   show('addShop');
   if($('#shopForm'))$('#shopForm').classList.remove('hidden');
