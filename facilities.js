@@ -25,13 +25,13 @@ async function loadFacilities(){
 }
 function renderGroups(){
  const counts=categories.map(([name])=>facilities.filter(x=>x.category===name).length);
- $f('#v24FacilitiesContent').innerHTML=`<div class="v25-head"><span>♛ محلات العجائجة</span><h1>مرافق قرية العجائجة</h1><p>دليل المؤسسات والخدمات المحلية</p><div class="v25-count">${facilities.length} مرفق مسجل</div></div><div class="v25-grid">${categories.map(([name,icon],i)=>`<button class="v25-category" type="button" data-v25-category="${escF(name)}"><span>${icon}</span><b>${escF(name)}</b><small>${counts[i]||0} مرفق</small></button>`).join('')}</div>`;
+ $f('#v24FacilitiesContent').innerHTML=`<div class="v25-head"><span>♛ بلدية جبالة</span><h1>مرافق ${escF(window.currentVillageName||"العجائجة")}</h1><p>دليل المؤسسات والخدمات المحلية</p><div class="v25-count">${facilities.length} مرفق مسجل</div></div><div class="v25-grid">${categories.map(([name,icon],i)=>`<button class="v25-category" type="button" data-v25-category="${escF(name)}"><span>${icon}</span><b>${escF(name)}</b><small>${counts[i]||0} مرفق</small></button>`).join('')}</div>`;
 }
 function renderList(category){
  activeCategory=category;
  const [_,icon]=categories.find(x=>x[0]===category)||['','🏢'];
  const rows=facilities.filter(x=>x.category===category);
- $f('#v24FacilitiesContent').innerHTML=`<div class="v25-head v25-subhead"><button type="button" class="v25-back" id="v25BackGroups">← كل المرافق</button><span>${icon}</span><h1>${escF(category)}</h1><p>${rows.length} مرفق</p></div>${rows.length?`<div class="v25-list">${rows.map(f=>`<button class="v25-facility-card" type="button" data-v25-detail="${escF(f.id)}">${f.main_image?`<img src="${escF(f.main_image)}" alt="${escF(f.name)}">`:`<span class="v25-placeholder">${icon}</span>`}<span class="v25-card-copy"><b>${escF(f.name)}</b><small>${escF(f.address||'${escF(window.currentVillageName||'') } – بلدية جبالة')}</small><em>عرض التفاصيل ←</em></span></button>`).join('')}</div>`:'<div class="v25-state">لا توجد مرافق مسجلة في هذا القسم حالياً.</div>'}`;
+ $f('#v24FacilitiesContent').innerHTML=`<div class="v25-head v25-subhead"><button type="button" class="v25-back" id="v25BackGroups">← كل المرافق</button><span>${icon}</span><h1>${escF(category)}</h1><p>${rows.length} مرفق</p></div>${rows.length?`<div class="v25-list">${rows.map(f=>`<button class="v25-facility-card" type="button" data-v25-detail="${escF(f.id)}">${f.main_image?`<img src="${escF(f.main_image)}" alt="${escF(f.name)}">`:`<span class="v25-placeholder">${icon}</span>`}<span class="v25-card-copy"><b>${escF(f.name)}</b><small>${escF(f.address||((window.currentVillageName||'العجائجة')+' – بلدية جبالة'))}</small><em>عرض التفاصيل ←</em></span></button>`).join('')}</div>`:'<div class="v25-state">لا توجد مرافق مسجلة في هذا القسم حالياً.</div>'}`;
  $f('#v25BackGroups').onclick=renderGroups;
 }
 function renderDetail(id){
