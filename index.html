@@ -6,11 +6,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
 <meta name="app-build" content="v26-transport-form">
-<meta name="description" content="محلات العجائجة - اكتشف محلات وخدمات القرية">
+<meta name="description" content="بلدية جبالة - دليلك المحلي للتسوق والخدمات في قرى البلدية">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=25">
-<title>محلات العجائجة</title>
+<link rel="stylesheet" href="style.css?v=27">
+<title>بلدية جبالة</title>
 </head>
 <body>
 
@@ -18,7 +18,7 @@
   <div class="brand">
     <span class="crown">♛</span>
     <div>
-      <strong>محلات العجائجة</strong>
+      <strong>بلدية جبالة</strong>
       <small>دليلك المحلي للتسوق والخدمات</small>
     </div>
   </div>
@@ -27,7 +27,16 @@
 
 <main id="app">
 
-<section id="home" class="screen active home-screen">
+<section id="hub" class="screen hub-screen active">
+ <header class="hub-brand"><span class="hub-crown">♛</span><div><strong>بلدية جبالة</strong><small>دليلك المحلي للتسوق والخدمات</small></div></header>
+ <div class="hub-welcome"><span>مرحبا بكم</span><h1>اكتشف قريتك وخدماتها</h1><p>محلات، مشاريع منزلية ومرافق محلية في مكان واحد</p></div>
+ <label class="hub-search"><span>⌕</span><input id="hubSearchInput" placeholder="ابحث عن محل أو خدمة في جميع القرى" autocomplete="off"></label>
+ <div id="hubSearchResults" class="hub-search-results hidden"></div>
+ <div class="hub-section-title"><h2>قرى البلدية</h2><span id="hubVillageCount"></span></div>
+ <div id="villageGrid" class="village-grid"><div class="hub-loading">جارٍ تحميل القرى...</div></div>
+ <div class="hub-footer">♛ بلدية جبالة · دليلك المحلي</div>
+</section>
+\n<section id="home" class="screen active home-screen">
   <div class="poster-hero">
     <img src="assets/hero.jpg" alt="محلات العجائجة - دليلك المحلي للتسوق والخدمات">
   </div>
@@ -440,9 +449,9 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=26"></script>
-<link rel="stylesheet" href="facilities.css?v=25">
-<script src="facilities.js?v=25"></script>
+<script src="app.js?v=27"></script>
+<link rel="stylesheet" href="facilities.css?v=27">
+<script src="facilities.js?v=27"></script>
 
 </body>
 </html>
