@@ -20,11 +20,11 @@ async function enablePushNotifications(){
   if(permission!=='granted')throw new Error('لم يتم السماح بالإشعارات.');
   const registration=await navigator.serviceWorker.register('./sw.js');
   await navigator.serviceWorker.ready;
-  const keyResponse=await fetch(PUSH_FUNCTION_URL+'?action=public-key');
+  const keyResponse=await fetch(PUSH_FUNCTION_URL+'?action=public-key',{headers:{apikey:SUPABASE_KEY}});
   const keyData=await keyResponse.json();if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.error||'تعذر تجهيز خدمة الإشعارات.');
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlBytes(keyData.publicKey)});
-  const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
+  const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY},body:JSON.stringify({action:'subscribe',subscription:subscription.toJSON()})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر حفظ الاشتراك.');
   if(button)button.textContent='✓ الإشعارات مفعّلة على هذا الجهاز';
   alert('تم تفعيل الإشعارات على هذا الجهاز بنجاح.');
@@ -931,7 +931,7 @@ async function adminAction(a){
   const {data:{session}}=await db.auth.getSession();
   let pushCount='غير متاح';
   if(session?.access_token){
-   try{const r=await fetch(PUSH_FUNCTION_URL+'?action=count',{headers:{Authorization:'Bearer '+session.access_token}});const j=await r.json();if(r.ok)pushCount=String(j.count||0)}catch(_){}
+   try{const r=await fetch(PUSH_FUNCTION_URL+'?action=count',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token}});const j=await r.json();if(r.ok)pushCount=String(j.count||0)}catch(_){}
   }
   panel('الإشعارات الفورية والإعلانات',`
    <section class="form-card">
@@ -962,7 +962,7 @@ async function adminAction(a){
    btn.disabled=true;status.textContent='جارٍ إرسال الإشعار...';
    try{
     const {data:{session:active}}=await db.auth.getSession();if(!active?.access_token)throw new Error('انتهت جلسة المدير. سجل الدخول مجدداً.');
-    const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+active.access_token},body:JSON.stringify({action:'send',title:$('#pushTitle').value.trim(),body:$('#pushBody').value.trim(),url:$('#pushUrl').value.trim()||'/'})});
+    const response=await fetch(PUSH_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+active.access_token},body:JSON.stringify({action:'send',title:$('#pushTitle').value.trim(),body:$('#pushBody').value.trim(),url:$('#pushUrl').value.trim()||'/'})});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'تعذر إرسال الإشعار.');
     status.textContent='تم الإرسال إلى '+result.sent+' جهاز. اشتراكات منتهية: '+result.expired+'، وأخطاء: '+result.failed+'.';
    }catch(err){status.textContent='تعذر الإرسال: '+err.message}
