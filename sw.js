@@ -1,4 +1,4 @@
-const CACHE = 'baladiya-jebala-v30';
+const CACHE = 'baladiya-jebala-v31';
 const FILES = [
  './','./index.html','./style.css','./app.js','./facilities.js','./facilities.css',
  './manifest.webmanifest','./icon.svg',
@@ -44,5 +44,34 @@ self.addEventListener('fetch', event => {
    if(cached) return cached;
    throw error;
   }
+ })());
+});
+
+self.addEventListener('push', event => {
+ event.waitUntil((async()=>{
+  let data={};
+  try{data=event.data?event.data.json():{}}catch(_){data={body:event.data?.text?.()||''}}
+  const title=String(data.title||'بلدية جبالة');
+  const options={
+   body:String(data.body||'لديك إشعار جديد من بلدية جبالة'),
+   icon:data.icon||'./icon.svg',
+   badge:data.badge||'./icon.svg',
+   tag:'baladiya-jebala-notice',
+   renotify:true,
+   data:{url:data.url||'/'}
+  };
+  await self.registration.showNotification(title,options);
+ })());
+});
+self.addEventListener('notificationclick', event => {
+ event.notification.close();
+ event.waitUntil((async()=>{
+  let target=new URL(event.notification.data?.url||'/',self.location.origin);
+  if(target.origin!==self.location.origin)target=new URL('/',self.location.origin);
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of windows){
+   if('focus'in client){await client.focus();if('navigate'in client)await client.navigate(target.href);return;}
+  }
+  if(self.clients.openWindow)await self.clients.openWindow(target.href);
  })());
 });
