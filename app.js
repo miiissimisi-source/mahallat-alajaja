@@ -41,13 +41,24 @@ function compressImage(file,maxSide=1100,quality=.68){
  });
 }
 
-async function collectGallery(input){
+const IMAGE_BUCKET='app-media';
+async function uploadImageFile(file,folder='shops',maxSide=1200,quality=.7){
+ const dataUrl=await compressImage(file,maxSide,quality);
+ const blob=await (await fetch(dataUrl)).blob();
+ const path=folder+'/'+crypto.randomUUID()+'.jpg';
+ const {error}=await db.storage.from(IMAGE_BUCKET).upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});
+ if(error)throw error;
+ const {data}=db.storage.from(IMAGE_BUCKET).getPublicUrl(path);
+ return data.publicUrl;
+}
+
+async function collectGallery(input,folder='shops'){
  const files=[...(input?.files||[])];
  if(files.length>6)throw new Error('يمكن إضافة 6 صور إضافية كحد أقصى في كل مرة.');
  const out=[];
  for(const file of files){
   if(!file.type.startsWith('image/'))continue;
-  out.push(await compressImage(file));
+  out.push(await uploadImageFile(file,folder));
  }
  return out;
 }
@@ -650,7 +661,7 @@ function editShop(id){
   const file=$('#editShopImage').files[0];
   if(file){
    try{
-    row.image_url=await compressImage(file,1400,.72);
+    row.image_url=await uploadImageFile(file,'shops',1400,.72);
    }catch(err){
     alert('تعذر تجهيز الصورة: '+(err.message||err));
     return;
@@ -1206,7 +1217,7 @@ $('#shopForm').onsubmit=async e=>{
  let image_url='';
  try{
   const f=$('#shopImage').files[0];
-  if(f)image_url=await compressImage(f,1400,.72);
+  if(f)image_url=await uploadImageFile(f,'shops',1400,.72);
  }catch(err){
   alert('تعذر تجهيز الصورة الرئيسية: '+(err.message||err));
   resetButton();
@@ -1314,7 +1325,7 @@ $('#transportForm')?.addEventListener('submit',async e=>{
 
  try{
   const imageFile=$('#transportImage').files[0];
-  if(imageFile)image_url=await compressImage(imageFile,1400,.72);
+  if(imageFile)image_url=await uploadImageFile(imageFile,'shops',1400,.72);
 
   gallery_images=await collectGallery($('#transportGallery'));
   validateShopVideoFiles($('#transportVideos'));
