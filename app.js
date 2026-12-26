@@ -199,7 +199,7 @@ function categoryCard(s,idx){
    <img src="${esc(cover)}" alt="صورة ${esc(title)}" loading="lazy"
     onerror="this.onerror=null;this.src='${idx}.jpg'">
   </span>
-  <span class="p22-shop-name">${esc(title)}</span>
+  <span class="p22-shop-name">${esc(title)}${s.is_vip?' <b class="vip-mark">♛ VIP</b>':''}</span>
   <span class="p22-owner">${esc(owner)}</span>
   <span class="p22-open">عرض التفاصيل ←</span>
  </button>`;
@@ -212,7 +212,7 @@ function renderList(cat,subcat=''){
 
  const title=subcat||cat;
  const idx=cats.findIndex(([n])=>n===cat);
- const a=shops.filter(s=>s.village_id===activeVillageId&&s.category===cat&&(!subcat||s.subcategory===subcat));
+ const a=shops.filter(s=>s.village_id===activeVillageId&&s.category===cat&&(!subcat||s.subcategory===subcat)).sort((x,y)=>Number(!!y.is_vip)-Number(!!x.is_vip));
 
  $('#listingTitle').textContent=title;
  const villageLabel=activeVillageName;
@@ -341,6 +341,9 @@ async function openShop(id){
    <div class="contact-grid">${phone}${whatsapp}${social}${facebook}${instagram}${mapLink}</div>
   </section>
 
+  ${s.is_vip?'<div class="vip-banner">♛ هذا المحل من شركاء VIP المميزين</div>':''}
+  ${(s.offers||[]).length?'<section class="detail-panel"><h2>العروض الحالية</h2>'+s.offers.map(o=>'<article class="public-offer"><b>'+esc(o.title||'عرض')+'</b><p>'+esc(o.description||'')+'</p>'+(o.end_date?'<small>ينتهي في '+esc(o.end_date)+'</small>':'')+'</article>').join('')+'</section>':''}
+  ${(s.products||[]).length?'<section class="detail-panel"><h2>المنتجات والأسعار</h2>'+s.products.map(p=>'<article class="public-product"><b>'+esc(p.name||'منتج')+'</b><span>'+esc(p.price||'السعر غير محدد')+'</span><p>'+esc(p.description||'')+'</p></article>').join('')+'</section>':''}
   <section class="detail-panel">
    <div class="detail-section-heading">
     <h2>معرض الصور</h2>
