@@ -1278,6 +1278,7 @@ function enterVillage(id){
  history=['hub','home'];show('home',false);
 }
 $('#villageGrid')?.addEventListener('click',e=>{const b=e.target.closest('[data-village]');if(b)enterVillage(b.dataset.village)});
+$('#hubAdminBtn')?.addEventListener('click',()=>show('login'));
 $('#hubSearchInput')?.addEventListener('input',()=>{
  const q=$('#hubSearchInput').value.trim().toLocaleLowerCase('ar'),box=$('#hubSearchResults');
  if(!q){box.classList.add('hidden');box.innerHTML='';return}
@@ -1308,6 +1309,7 @@ async function init(){
   console.error(e);
   alert('تعذر تحميل البيانات من قاعدة البيانات: '+e.message);
  }
+ show('hub',false);
 
  if('serviceWorker'in navigator){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
