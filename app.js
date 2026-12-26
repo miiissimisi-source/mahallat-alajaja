@@ -703,7 +703,7 @@ function editShop(id){
  };
 }
 
-function adminAction(a){
+async function adminAction(a){
  if(!isAdmin){
   alert('يجب تسجيل دخول المدير أولاً');
   return;
@@ -977,8 +977,8 @@ $('#loginForm').onsubmit=async e=>{
 $('#logoutBtn').onclick=async()=>{
  await db.auth.signOut();
  isAdmin=false;
- history=['home'];
- show('home',false);
+ history=['hub'];
+ show('hub',false);
 };
 
 function previewValue(id){
