@@ -1478,7 +1478,7 @@ async function loadVillageDirectory(){
  villages=data||[];window.directoryVillages=villages;
  const grid=$('#villageGrid');
  $('#hubVillageCount').textContent=villages.length+' قرية';
- grid.innerHTML=villages.length?villages.map(v=>'<button type="button" class="village-card" data-village="'+esc(v.id)+'"><b>'+esc(v.name)+'</b><small>المحلات والمرافق والخدمات</small></button>').join(''):'<div class="hub-empty">لا توجد قرى مفعّلة حالياً.</div>';
+ grid.innerHTML=villages.length?villages.map(v=>'<button type="button" class="village-card'+(v.image_url?' has-photo':'')+'" data-village="'+esc(v.id)+'">'+(v.image_url?'<img class="village-photo" loading="lazy" alt="" src="'+esc(v.image_url)+'">':'')+'<b>'+esc(v.name)+'</b><small>المحلات والمرافق والخدمات</small></button>').join(''):'<div class="hub-empty">لا توجد قرى مفعّلة حالياً.</div>';
 }
 function enterVillage(id){
  const v=villages.find(x=>x.id===id); if(!v)return;
