@@ -58,7 +58,17 @@ html,body{width:100%;max-width:100%;margin:0}
 #hub .hp-contact,#hub .hp-ad{max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){#hub{padding:12px 10px 24px!important;border-radius:14px}#hub .hub-brand{padding:10px 4px 14px}#hub .hub-welcome{padding:16px 4px}#hub .hub-crown{width:46px;height:46px;flex:none}#hub .village-card{min-height:100px}#hub .village-card.has-photo{min-height:125px}}
 </style>
-</head>
+<style>
+/* Full viewport home artwork; keep hit targets in the same coordinate space. */
+body:has(#hub.active){margin:0!important;padding:0!important;min-height:100dvh!important;overflow-x:hidden}
+body:has(#hub.active) #app{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+#hub.active{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+#hub .home-poster{width:100%!important;height:max(100dvh,150vw)!important;min-height:100dvh!important;overflow:hidden!important}
+#hub .home-poster>img{width:100%!important;height:100%!important;object-fit:fill!important}
+@media (min-aspect-ratio: 3/4){#hub .home-poster{height:100dvh!important}}
+#hub .poster-villages button{display:block!important;width:100%!important;height:100%!important;cursor:pointer!important;touch-action:manipulation}
+#hub .poster-hit{touch-action:manipulation}
+</style></head>
 <body>
 
 <header class="top">
@@ -534,7 +544,7 @@ body:has(#hub.active) #app{padding:0!important;margin:0 auto!important;width:100
 <script>
 (()=>{const names=['زورانة','العجائجة','ترنانة','الحوانت','أولاد برحو','الحرايق','الحداديش','باب تازة','أولاد العباس','أولاد رمضان','أولاد بن سعيد','أولاد بن يوسف','السدادق','المالحة','عين الطين','العليم','الغرايمة','مسيفة'];
 const grid=document.getElementById('posterVillageHits');if(grid)grid.innerHTML=names.map(n=>'<button type="button" data-poster-village="'+n+'" aria-label="قرية '+n+'"></button>').join('');
-grid?.addEventListener('click',e=>{const b=e.target.closest('[data-poster-village]');if(!b)return;const v=(window.directoryVillages||[]).find(x=>x.name===b.dataset.posterVillage||x.name.replace(/^قرية\\s*/,'')===b.dataset.posterVillage);if(v&&typeof enterVillage==='function')enterVillage(v.id);else alert('القرية غير متاحة حالياً في الدليل.');});
+grid?.addEventListener('click',e=>{const b=e.target.closest('[data-poster-village]');if(!b)return;const v=(window.directoryVillages||[]).find(x=>String(x.name||'').trim().replace(/^قرية\s*/,'')===b.dataset.posterVillage);if(v&&typeof enterVillage==='function')enterVillage(v.id);else alert('القرية غير متاحة حالياً في الدليل.');});
 const oldSearch=document.getElementById('hubSearchInput'),search=document.getElementById('posterSearchInput');search?.addEventListener('input',()=>{if(oldSearch){oldSearch.value=search.value;oldSearch.dispatchEvent(new Event('input',{bubbles:true}));}});
 document.getElementById('posterAdmin')?.addEventListener('click',()=>document.getElementById('hubAdminBtn')?.click());
 document.getElementById('posterFacilities')?.addEventListener('click',()=>document.getElementById('tlemcenFacilitiesBtn')?.click());
