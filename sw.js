@@ -1,7 +1,7 @@
-const CACHE = 'baladiya-jebala-v40';
+const CACHE = 'baladiya-jebala-v41';
 const FILES = [
  './','./index.html','./style.css','./app.js','./home-promotions.js','./facilities.js','./facilities.css',
- './manifest.webmanifest','./icon.svg',
+ './manifest.webmanifest','./icon.svg','./file_000000002f2891f48d2c5a8b8cec13ba.png',
  './hero.jpg','./add-banner.jpg','./admin-login-reference.png','./admin-dashboard-reference.png',
  './add-shop-design-reference.png','./shop-detail-design-reference.webp',
  './homebiz-reference.webp','./homebiz-sweets.jpg','./homebiz-sewing.jpg',
