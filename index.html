@@ -74,7 +74,37 @@ html,body{width:100%;max-width:100%;margin:0}
 
 <main id="app">
 
-<section id="hub" class="screen hub-screen active">
+<section id="hub" class="screen hub-screen active"><style>
+#hub{padding:0!important;border:0!important;border-radius:0!important;background:#080705!important;max-width:100%!important}
+#hub>.hub-brand,#hub>.hub-welcome,#hub>.hub-section-title,#hub>#villageGrid,#hub>#tlemcenFacilitiesBtn,#hub>#enablePushBtn,#hub>#hubAdminBtn,#hub>.hub-footer{display:none!important}
+#hub>.hub-search{position:absolute!important;z-index:5;left:5%;top:23.3%;width:90%!important;height:4.4%;margin:0!important;opacity:0;background:transparent!important;border:0!important}
+#hub>.hub-search input{width:100%!important;height:100%;font-size:18px!important}
+#hub>#hubSearchResults{position:absolute;z-index:20;top:28%;left:5%;width:90%;max-height:24vh;overflow:auto;background:#090909;border:2px solid #e9b832;border-radius:12px;opacity:.98}
+#hub .home-poster{position:relative;width:100%;line-height:0;overflow:hidden}
+#hub .home-poster>img{display:block;width:100%;height:auto}
+#hub .poster-hit{position:absolute;display:block;border:0;background:transparent;padding:0;margin:0;cursor:pointer;z-index:4}
+#hub .poster-villages{left:1.5%;top:40.5%;width:97%;height:41.5%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);direction:rtl;gap:0}
+#hub .poster-villages button{border:0;background:transparent;padding:0;min-width:0}
+#hub .poster-fb{left:0;top:82.3%;width:100%;height:6.2%}
+#hub .poster-facilities{left:50%;top:89.1%;width:49%;height:6.3%}
+#hub .poster-admin{left:1%;top:89.1%;width:49%;height:6.3%}
+#hub .poster-home{left:0;top:0;width:12%;height:8%}
+#hub .poster-back{right:0;top:0;width:12%;height:8%}
+#hub .poster-search-input{position:absolute;left:8%;top:23.35%;width:84%;height:4.1%;z-index:7;border:0;background:transparent;color:white;font-size:clamp(13px,3.5vw,22px);text-align:center;outline:none}
+#hub .poster-search-input::placeholder{color:#ddd}
+#hub .poster-hit:focus-visible,#hub .poster-villages button:focus-visible{outline:3px solid #ffe08a;outline-offset:-3px}
+@media(min-width:700px){#hub{max-width:520px!important;margin:auto!important}}
+</style>
+<div class="home-poster" id="homePoster">
+ <img src="file_000000002f2891f48d2c5a8b8cec13ba.png" alt="الواجهة الرئيسية لبلدية جبالة">
+ <input class="poster-search-input" id="posterSearchInput" placeholder="ابحث عن محل في جميع القرى..." autocomplete="off">
+ <div class="poster-hit poster-villages" id="posterVillageHits"></div>
+ <a class="poster-hit poster-fb" href="https://www.facebook.com/profile.php?id=61597404720277" target="_blank" rel="noopener" aria-label="الاتصال بالمدير عبر فيسبوك"></a>
+ <button class="poster-hit poster-facilities" id="posterFacilities" aria-label="المرافق العامة لولاية تلمسان"></button>
+ <button class="poster-hit poster-admin" id="posterAdmin" aria-label="دخول المدير"></button>
+ <button class="poster-hit poster-home" id="posterHome" aria-label="الرئيسية"></button>
+ <button class="poster-hit poster-back" id="posterBack" aria-label="رجوع"></button>
+</div>
  <header class="hub-brand"><span class="hub-crown">♛</span><div><strong>بلدية جبالة</strong><small>دليلك المحلي للتسوق والخدمات</small></div></header>
  <div class="hub-welcome"><span>مرحبا بكم</span><h1>اكتشف قريتك وخدماتها</h1><p>محلات، مشاريع منزلية ومرافق محلية في مكان واحد</p></div>
  <label class="hub-search"><span>⌕</span><input id="hubSearchInput" placeholder="ابحث عن محل أو خدمة في جميع القرى" autocomplete="off"></label>
@@ -494,5 +524,17 @@ html,body{width:100%;max-width:100%;margin:0}
 <script src="facilities.js?v=38"></script>
 
 <script src="home-promotions.js?v=39"></script>
+<script>
+(()=>{const names=['زورانة','العجائجة','ترنانة','الحوانت','أولاد برحو','الحرايق','الحداديش','باب تازة','أولاد العباس','أولاد رمضان','أولاد بن سعيد','أولاد بن يوسف','السدادق','المالحة','عين الطين','العليم','الغرايمة','مسيفة'];
+const grid=document.getElementById('posterVillageHits');if(grid)grid.innerHTML=names.map(n=>'<button type="button" data-poster-village="'+n+'" aria-label="قرية '+n+'"></button>').join('');
+grid?.addEventListener('click',e=>{const b=e.target.closest('[data-poster-village]');if(!b)return;const v=(window.directoryVillages||[]).find(x=>x.name===b.dataset.posterVillage||x.name.replace(/^قرية\\s*/,'')===b.dataset.posterVillage);if(v&&typeof enterVillage==='function')enterVillage(v.id);else alert('القرية غير متاحة حالياً في الدليل.');});
+const oldSearch=document.getElementById('hubSearchInput'),search=document.getElementById('posterSearchInput');search?.addEventListener('input',()=>{if(oldSearch){oldSearch.value=search.value;oldSearch.dispatchEvent(new Event('input',{bubbles:true}));}});
+document.getElementById('posterAdmin')?.addEventListener('click',()=>document.getElementById('hubAdminBtn')?.click());
+document.getElementById('posterFacilities')?.addEventListener('click',()=>document.getElementById('tlemcenFacilitiesBtn')?.click());
+document.getElementById('posterHome')?.addEventListener('click',()=>document.getElementById('homeBtn')?.click());
+document.getElementById('posterBack')?.addEventListener('click',()=>{if(typeof show==='function')show('hub')});
+})();
+</script>
+
 </body>
 </html>
