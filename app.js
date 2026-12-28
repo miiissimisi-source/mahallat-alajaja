@@ -1105,17 +1105,9 @@ $('#homeBtn').onclick=()=>{
  show('hub',false);
 };
 
-$('#addShopContact').onclick=()=>window.open(
- localStorage.getItem('ma_fb')||'https://www.facebook.com/profile.php?id=61597404720277',
- '_blank','noopener'
-);
 
-$('#adminBtn').onclick=()=>show('login');
 
-$('#facebookBtn').onclick=()=>window.open(
- localStorage.getItem('ma_fb')||'https://www.facebook.com/profile.php?id=61597404720277',
- '_blank','noopener'
-);
+
 
 $('#clearSearch').onclick=()=>{
  $('#searchInput').value='';
@@ -1529,4 +1521,13 @@ async function init(){
  }
 }
 
+$('#villageVipBtn')?.addEventListener('click',()=>{
+ const items=shops.filter(s=>s.village_id===activeVillageId&&s.is_vip);
+ activeHomeSub='';
+ $('#listing').classList.remove('homebiz-poster-screen','category-poster-screen');
+ $('#listingTitle').textContent='VIP والإعلانات · '+activeVillageName;
+ $('#listingCount').textContent=items.length+' محل';
+ $('#shopList').innerHTML=items.length?items.map(s=>'<button type="button" class="shop-card" data-open="'+esc(s.id)+'"><b>♛ '+esc(s.name||s.owner_name||'محل')+'</b><small>'+esc(s.category||'')+'</small></button>').join(''):'<p>لا توجد إعلانات مميزة حالياً.</p>';
+ show('listing');
+});
 init();
