@@ -1505,8 +1505,8 @@ async function init(){
   return;
  }
 
- await loadVillageDirectory();
- await loadPublicNotice();
+ try{await loadVillageDirectory()}catch(e){console.error('Village directory:',e);$('#villageGrid').innerHTML='<div class="hub-empty">تعذر تحميل القرى. <button type="button" id="retryVillages">إعادة المحاولة</button></div>';$('#retryVillages').onclick=()=>location.reload()}
+ try{await loadPublicNotice()}catch(e){console.warn(e)}
  const {data:{session}}=await db.auth.getSession();
 
  if(session){
