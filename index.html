@@ -75,6 +75,10 @@ html,body{width:100%;max-width:100%;margin:0}
 <main id="app">
 
 <section id="hub" class="screen hub-screen active"><style>
+body:has(#hub.active) > header.top,body:has(#hub.active) > footer{display:none!important}
+body:has(#hub.active) #app{padding:0!important;margin:0 auto!important;width:100%!important;max-width:none!important}
+#hub.active{display:block!important;position:relative!important;width:100%!important;box-sizing:border-box!important;overflow:visible!important}
+#hub.active > :not(style):not(#homePoster):not(#hubSearchResults){display:none!important}
 #hub{padding:0!important;border:0!important;border-radius:0!important;background:#080705!important;max-width:100%!important}
 #hub>.hub-brand,#hub>.hub-welcome,#hub>.hub-section-title,#hub>#villageGrid,#hub>#tlemcenFacilitiesBtn,#hub>#enablePushBtn,#hub>#hubAdminBtn,#hub>.hub-footer{display:none!important}
 #hub>.hub-search{position:absolute!important;z-index:5;left:5%;top:23.3%;width:90%!important;height:4.4%;margin:0!important;opacity:0;background:transparent!important;border:0!important}
@@ -91,13 +95,16 @@ html,body{width:100%;max-width:100%;margin:0}
 #hub .poster-home{left:0;top:0;width:12%;height:8%}
 #hub .poster-back{right:0;top:0;width:12%;height:8%}
 #hub .poster-search-input{position:absolute;left:8%;top:23.35%;width:84%;height:4.1%;z-index:7;border:0;background:transparent;color:white;font-size:clamp(13px,3.5vw,22px);text-align:center;outline:none}
-#hub .poster-search-input::placeholder{color:#ddd}
+#hub .poster-search-input:focus{background:#080705;color:white;line-height:normal;border-radius:20px}
+#hub>#hubSearchResults{line-height:normal}
+#hub .home-poster{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
+#hub .home-poster>img{visibility:visible!important;opacity:1!important;max-width:none!important;object-fit:fill!important;margin:0!important}
 #hub .poster-hit:focus-visible,#hub .poster-villages button:focus-visible{outline:3px solid #ffe08a;outline-offset:-3px}
 @media(min-width:700px){#hub{max-width:520px!important;margin:auto!important}}
 </style>
 <div class="home-poster" id="homePoster">
  <img src="file_000000002f2891f48d2c5a8b8cec13ba.png?v=1" alt="الواجهة الرئيسية لبلدية جبالة">
- <input class="poster-search-input" id="posterSearchInput" placeholder="ابحث عن محل في جميع القرى..." autocomplete="off">
+ <input class="poster-search-input" id="posterSearchInput" placeholder="" aria-label="ابحث عن محل في جميع القرى" autocomplete="off">
  <div class="poster-hit poster-villages" id="posterVillageHits"></div>
  <a class="poster-hit poster-fb" href="https://www.facebook.com/profile.php?id=61597404720277" target="_blank" rel="noopener" aria-label="الاتصال بالمدير عبر فيسبوك"></a>
  <button class="poster-hit poster-facilities" id="posterFacilities" aria-label="المرافق العامة لولاية تلمسان"></button>
