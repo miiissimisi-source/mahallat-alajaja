@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<meta name="app-build" content="v37-hub-design">
+<meta name="app-build" content="v38-village-navigation">
 <meta name="description" content="بلدية جبالة - دليلك المحلي للتسوق والخدمات في قرى البلدية">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
@@ -35,6 +35,11 @@
 #hub .tlemcen-facilities-entry{border-color:var(--line);padding:12px;background:linear-gradient(120deg,#292013,#0d0c0a)}
 #hub .hub-admin-button,#hub .hub-push-button{border-radius:14px;font-family:inherit;cursor:pointer}
 @media(max-width:400px){#hub{padding:12px 10px 24px!important;border-radius:16px}#hub .village-card b{font-size:14px}#hub .village-card small{font-size:10px}}
+</style>
+<style>
+#home .poster-hero{display:none}
+#home .home-intro{border:1px solid #6d5426;border-radius:20px;padding:20px;background:linear-gradient(145deg,#302410,#090909)}
+#villageVipBtn{margin:18px 0;width:100%}
 </style>
 </head>
 <body>
@@ -103,22 +108,7 @@
 
   <div id="categories" class="categories"></div>
 
-  <button class="add-banner" id="addShopContact" aria-label="تواصل معنا لإضافة محل أو مشروع">
-    <img src="add-banner.jpg" alt="هل تريد إضافة محلك أو مشروعك إلى دليل محلات العجائجة؟ تواصل معنا الآن">
-  </button>
-
-  <div class="home-actions">
-    <button class="facebook" id="facebookBtn">
-      <span class="fb-mark">f</span>
-      <span>التواصل مع المدير<br>عبر فيسبوك</span>
-      <b>›</b>
-    </button>
-    <button class="admin-link" id="adminBtn">
-      <span class="admin-mark">♟</span>
-      <span>دخول المدير<br>إلى لوحة الإدارة</span>
-      <b>›</b>
-    </button>
-  </div>
+  <button class="v24-entry" type="button" id="villageVipBtn"><span>♛</span><span><strong>VIP والإعلانات</strong><small>عروض وإعلانات القرية</small></span><b>‹</b></button>
 </section>
 
 <section id="listing" class="screen">
@@ -482,9 +472,9 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=38"></script>
 <link rel="stylesheet" href="facilities.css?v=32">
-<script src="facilities.js?v=32"></script>
+<script src="facilities.js?v=38"></script>
 
 </body>
 </html>
