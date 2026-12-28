@@ -5,12 +5,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090909">
-<meta name="app-build" content="v32-baladiya-hub">
+<meta name="app-build" content="v37-hub-design">
 <meta name="description" content="بلدية جبالة - دليلك المحلي للتسوق والخدمات في قرى البلدية">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css?v=32">
 <title>بلدية جبالة</title>
+<style>
+/* Municipal home: responsive black and gold */
+#hub{--gold:#e9c46a;--muted:#c9b88e;--line:#6d5426;background:radial-gradient(ellipse at 50% 0%,#302410 0%,#11100d 32%,#090909 72%);border:1px solid #51401e;border-radius:24px;box-sizing:border-box;min-height:100vh}
+#hub .hub-brand{padding:18px 8px 22px;gap:14px}
+#hub .hub-crown{width:62px;height:62px;border-radius:19px;font-size:39px;box-shadow:0 0 24px #b68a3a33}
+#hub .hub-welcome{padding:25px 8px 22px}
+#hub .hub-welcome>span{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:5px 16px;font-size:12px}
+#hub .hub-welcome h1{margin:12px 0 7px;line-height:1.5}
+#hub .hub-welcome p{line-height:1.8}
+#hub .hub-search{background:#15130e;border-color:var(--line);box-shadow:0 4px 16px #0008}
+#hub .hub-section-title{border-bottom:1px solid var(--line);padding-bottom:12px}
+#hub .village-grid{gap:12px}
+#hub .village-card{overflow:hidden;min-height:125px;border-color:var(--line);background:linear-gradient(145deg,#292115,#0c0b09);box-shadow:0 6px 18px #0008;transition:transform .15s,border-color .15s}
+#hub .village-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+#hub .village-card b{font-size:16px}
+#hub .village-card small{color:var(--muted);line-height:1.5}
+#hub .village-card.has-photo{padding:0;justify-content:flex-end;min-height:160px;gap:3px}
+#hub .village-card.has-photo:before{display:none}
+#hub .village-card .village-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#hub .village-card.has-photo b,#hub .village-card.has-photo small{position:relative;z-index:1;align-self:stretch;text-align:right;padding:0 12px;background:#100d08d9}
+#hub .village-card.has-photo small{padding-bottom:10px}
+#hub .tlemcen-facilities-entry{border-color:var(--line);padding:12px;background:linear-gradient(120deg,#292013,#0d0c0a)}
+#hub .hub-admin-button,#hub .hub-push-button{border-radius:14px;font-family:inherit;cursor:pointer}
+@media(max-width:400px){#hub{padding:12px 10px 24px!important;border-radius:16px}#hub .village-card b{font-size:14px}#hub .village-card small{font-size:10px}}
+</style>
 </head>
 <body>
 
