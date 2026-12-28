@@ -1477,6 +1477,12 @@ function enterVillage(id){
  activeVillageId=v.id;activeVillageName=v.name;window.currentVillageId=v.id;window.currentVillageName=v.name;window.loadVillageFacilities?.();
  $('#home .home-intro h1').textContent='اكتشف محلات وخدمات '+v.name;
  $('#home .home-intro .eyebrow').textContent='مرحبا بكم في '+v.name;
+ const hero=$('#home .poster-hero');
+ const heroImg=hero?.querySelector('img');
+ if(hero&&heroImg){
+  if(v.image_url){heroImg.src=v.image_url;heroImg.alt='مناظر '+v.name;hero.style.display='block'}
+  else {hero.style.display='none';heroImg.removeAttribute('src')}
+ }
  const facilityTitle=$('#v24Facilities strong'); if(facilityTitle)facilityTitle.textContent='مرافق '+v.name;
  history=['hub','home'];show('home',false);
 }
